@@ -49,7 +49,7 @@ export default function DashboardPage() {
 
   const handleLogout = () => {
     sessionStorage.clear();
-    router.push("/");
+    router.push("/welcome"); // Changed to /welcome
   };
 
   return (
@@ -90,12 +90,12 @@ export default function DashboardPage() {
             </h3>
             <div
               id="trips-div"
-              className="flex flex-wrap justify-around content-center"
+              className="flex flex-wrap justify-around content-center gap-4"
             >
               {trips.map((trip) => (
                 <div
                   key={trip.tripID}
-                  className={`border-2 border-[var(--third-color)] rounded-lg cursor-pointer my-4 p-4 w-[15vw] ${
+                  className={`flex flex-col border-2 border-[var(--third-color)] rounded-lg cursor-pointer my-4 p-4 w-[15vw] ${
                     selectedTrip?.tripID === trip.tripID
                       ? "bg-[var(--main-color)] text-[var(--beige-color)]"
                       : ""
@@ -112,8 +112,10 @@ export default function DashboardPage() {
                   </p>
                   <Link
                     href={`/trip/${trip.tripID}`}
-                    className={`btn bg-[var(--third-color)] text-white rounded-lg px-4 py-2 min-w-[8vw] ${
-                      selectedTrip?.tripID === trip.tripID ? "" : "hidden"
+                    className={`btn bg-[var(--third-color)] text-white rounded-lg px-4 py-2 min-w-[8vw] transition-opacity duration-300 ${
+                      selectedTrip?.tripID === trip.tripID
+                        ? "opacity-100 pointer-events-auto"
+                        : "opacity-0 pointer-events-none"
                     }`}
                   >
                     Go To Trip
