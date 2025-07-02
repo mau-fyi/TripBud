@@ -18,7 +18,7 @@ export default function LoginPage() {
     sessionStorage.setItem('userName', username);
     sessionStorage.setItem('userId', '12345');
     setTimeout(() => {
-      router.push('/dashboard');
+      router.push('/');
     }, 2000);
   };
 
