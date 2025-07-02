@@ -19,15 +19,15 @@ The existing HTML files will be mapped to Next.js routes using the App Router. T
 
 ### Route Mapping:
 
-| Old File                   | New Next.js Route                      | Notes                                                                  |
-| -------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| `index.html`               | `app/page.js`                          | The main landing page.                                                 |
-| `pages/dashboard.html`     | `app/dashboard/page.js`                | The user's main dashboard, showing their trips and budget information. |
-| `pages/tripDashboard.html` | `app/trip/[tripId]/page.js`            | The dashboard for a specific trip, showing events and trip details.    |
-| `trip/creatTrip.html`      | `app/trip/create/page.js`              | The form for creating a new trip.                                      |
-| `trip/createEvent.html`    | `app/trip/[tripId]/event/create/page.js`| The form for creating a new event within a trip.                       |
-| `pages/userSignin.html`    | `app/login/page.js`                    | The user login page.                                                   |
-| `pages/userSignup.html`    | `app/signup/page.js`                   | The user signup page.                                                  |
+| Old File                   | New Next.js Route                         | Notes                                                                  |
+| -------------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
+| `index.html`               | `app/page.txs`                            | The main landing page.                                                 |
+| `pages/dashboard.html`     | `app/dashboard/page.txs`                  | The user's main dashboard, showing their trips and budget information. |
+| `pages/tripDashboard.html` | `app/trip/[tripId]/page.txs`              | The dashboard for a specific trip, showing events and trip details.    |
+| `trip/creatTrip.html`      | `app/trip/create/page.txs`                | The form for creating a new trip.                                      |
+| `trip/createEvent.html`    | `app/trip/[tripId]/event/create/page.txs` | The form for creating a new event within a trip.                       |
+| `pages/userSignin.html`    | `app/login/page.txs`                      | The user login page.                                                   |
+| `pages/userSignup.html`    | `app/signup/page.txs`                     | The user signup page.                                                  |
 
 ### State Management:
 
@@ -39,17 +39,17 @@ The Java servlets will be re-implemented as Next.js Route Handlers within the `a
 
 ### Route Handler Mapping:
 
-| Old Servlet       | New Route Handler                   | HTTP Method | Description                                |
-| ----------------- | ----------------------------------- | ----------- | ------------------------------------------ |
-| `GetTrips`        | `app/api/trips/route.js`            | `GET`       | Get all trips for a user.                  |
-| `GetTripByID`     | `app/api/trips/[tripId]/route.js`   | `GET`       | Get a single trip by its ID.               |
-| `NewTripServlet`  | `app/api/trips/route.js`            | `POST`      | Create a new trip.                         |
-| `GetEvents`       | `app/api/events/route.js`           | `GET`       | Get all events for a trip.                 |
-| `NewEventServlet` | `app/api/events/route.js`           | `POST`      | Create a new event.                        |
-| `AddUsersToEvent` | `app/api/events/addUser/route.js`   | `POST`      | Add users to an event.                     |
-| `LogIn`           | `app/api/auth/login/route.js`       | `POST`      | Log in a user.                             |
-| `SignUp`          | `app/api/auth/signup/route.js`      | `POST`      | Sign up a new user.                        |
-| `getBudget`       | `app/api/budget/route.js`           | `GET`       | Get budget information for a user's trips. |
+| Old Servlet       | New Route Handler                 | HTTP Method | Description                                |
+| ----------------- | --------------------------------- | ----------- | ------------------------------------------ |
+| `GetTrips`        | `app/api/trips/route.ts`          | `GET`       | Get all trips for a user.                  |
+| `GetTripByID`     | `app/api/trips/[tripId]/route.ts` | `GET`       | Get a single trip by its ID.               |
+| `NewTripServlet`  | `app/api/trips/route.ts`          | `POST`      | Create a new trip.                         |
+| `GetEvents`       | `app/api/events/route.ts`         | `GET`       | Get all events for a trip.                 |
+| `NewEventServlet` | `app/api/events/route.ts`         | `POST`      | Create a new event.                        |
+| `AddUsersToEvent` | `app/api/events/addUser/route.ts` | `POST`      | Add users to an event.                     |
+| `LogIn`           | `app/api/auth/login/route.ts`     | `POST`      | Log in a user.                             |
+| `SignUp`          | `app/api/auth/signup/route.ts`    | `POST`      | Sign up a new user.                        |
+| `getBudget`       | `app/api/budget/route.ts`         | `GET`       | Get budget information for a user's trips. |
 
 ## 4. Data Model and Database
 
