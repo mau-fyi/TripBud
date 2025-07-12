@@ -16,7 +16,7 @@ export default function Home() {
   const handleLogout = () => {
     sessionStorage.clear();
     alert("Successully logged out");
-    router.push("/");
+    router.refresh();
   };
 
   return (

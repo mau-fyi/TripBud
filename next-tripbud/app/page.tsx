@@ -53,9 +53,9 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="container">
+    <>
       <div className="header">
-        <button className="btn bg-white border-b-2 border-[var(--third-color)] cursor-pointer text-sm mr-8">
+        <button className="btn bg-white border-b-2 border-[var(--third-color)] cursor-pointer text-sm">
           Hi{" "}
           <span className="" id="nameSpan">
             {userName}
@@ -155,6 +155,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

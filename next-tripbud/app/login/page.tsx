@@ -1,29 +1,29 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const [username, setUsername] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [username, setUsername] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const router = useRouter();
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    console.log('Logging in with username:', username);
+    console.log("Logging in with username:", username);
 
-    setSuccess('Login simulated! Check the console for the data.');
-    sessionStorage.setItem('userName', username);
-    sessionStorage.setItem('userId', '12345');
+    setSuccess("Login simulated! Check the console for the data.");
+    sessionStorage.setItem("userName", username);
+    sessionStorage.setItem("userId", "12345");
     setTimeout(() => {
-      router.push('/');
+      router.push("/");
     }, 2000);
   };
 
   return (
-    <div className="container">
+    <>
       <div className="row">
         <h1 className="text-[var(--third-color)] text-5xl mt-[10vh]">Log In</h1>
       </div>
@@ -41,6 +41,6 @@ export default function LoginPage() {
         {error && <p className="error">{error}</p>}
         {success && <p className="success">{success}</p>}
       </div>
-    </div>
+    </>
   );
 }

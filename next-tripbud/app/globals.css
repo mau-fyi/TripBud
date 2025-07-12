@@ -17,11 +17,6 @@ body {
     font-family: "Montserrat", sans-serif;
 }
 
-.container {
-    display: flex;
-    flex-direction: column;
-}
-
 .row {
     display: flex;
     flex-direction: column;
@@ -40,6 +35,8 @@ body {
     align-items: flex-end;
     justify-content: flex-end;
     margin: 0.5em;
+    gap: 4px;
+    padding: 0 5px;
 }
 
 .hide {

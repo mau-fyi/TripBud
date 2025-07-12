@@ -9,7 +9,7 @@ The goal is to create a new application using Next.js that replicates the functi
 - **Frontend:** Rebuilding the user interface with React and Next.js pages.
 - **Backend:** Replacing the Java servlets with Next.js API routes.
 - **Database:** Migrating from Google Cloud Datastore to a relational database like PostgreSQL, managed with the Prisma ORM.
-- **Authentication:** Implementing a secure authentication system using NextAuth.js.
+- **Authentication:** Implementing a secure authentication system using Clerk.
 
 This migration will result in a more maintainable, scalable, and performant application that leverages the benefits of the Next.js ecosystem.
 
@@ -47,8 +47,6 @@ The Java servlets will be re-implemented as Next.js Route Handlers within the `a
 | `GetEvents`       | `app/api/events/route.ts`         | `GET`       | Get all events for a trip.                 |
 | `NewEventServlet` | `app/api/events/route.ts`         | `POST`      | Create a new event.                        |
 | `AddUsersToEvent` | `app/api/events/addUser/route.ts` | `POST`      | Add users to an event.                     |
-| `LogIn`           | `app/api/auth/login/route.ts`     | `POST`      | Log in a user.                             |
-| `SignUp`          | `app/api/auth/signup/route.ts`    | `POST`      | Sign up a new user.                        |
 | `getBudget`       | `app/api/budget/route.ts`         | `GET`       | Get budget information for a user's trips. |
 
 ## 4. Data Model and Database
@@ -105,7 +103,7 @@ model Event {
 ## 5. Key Challenges and Considerations
 
 - **Database Migration:** A script will need to be written to migrate data from Google Cloud Datastore to the new PostgreSQL database. This is the most critical part of the migration.
-- **Authentication:** The current authentication system is very basic. Migrating to NextAuth.js will provide a much more secure and feature-rich solution, but it will require careful implementation.
+- **Authentication:** The current authentication system is very basic. Migrating to Clerk will provide a much more secure and feature-rich solution, but it will require careful implementation.
 - **Dependencies:** The project uses jQuery, which should be replaced with modern React equivalents for DOM manipulation and event handling.
 
 ## 6. Development Velocity and Best Practices

@@ -1,47 +1,61 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function CreateTripPage() {
-  const [userName, setUserName] = useState('testuser');
-  const [title, setTitle] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [participants, setParticipants] = useState('');
-  const [totalBudget, setTotalBudget] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [userName, setUserName] = useState("testuser");
+  const [title, setTitle] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [participants, setParticipants] = useState("");
+  const [totalBudget, setTotalBudget] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const router = useRouter();
 
   const handleCreateTrip = async (e) => {
     e.preventDefault();
 
-    console.log('Creating trip with the following data:');
+    console.log("Creating trip with the following data:");
     console.log({ title, startDate, endDate, participants, totalBudget });
 
-    setSuccess('Trip creation simulated! Check the console for the data.');
+    setSuccess("Trip creation simulated! Check the console for the data.");
     setTimeout(() => {
-      router.push('/dashboard');
+      router.push("/");
     }, 2000);
   };
 
   return (
-    <div className="container">
+    <>
       <div className="header">
-        <button className="btn bg-white border-b-2 border-[var(--third-color)] cursor-pointer text-sm mr-8">Hi <span className="" id="nameSpan">{userName}</span>!</button>
-        <Link href="/dashboard" className="btn bg-[var(--third-color)] text-white rounded-lg px-4 py-2 min-w-[8vw]">
+        <button className="btn bg-white border-b-2 border-[var(--third-color)] cursor-pointer text-sm mr-8">
+          Hi{" "}
+          <span className="" id="nameSpan">
+            {userName}
+          </span>
+          !
+        </button>
+        <Link
+          href="/"
+          className="btn bg-[var(--third-color)] text-white rounded-lg px-4 py-2 min-w-[8vw]"
+        >
           Back to Dashboard
         </Link>
       </div>
 
-      <h1 className="text-[var(--third-color)] text-[var(--big-font)] text-center mt-[10vh]">Add a New Trip</h1>
+      <h1 className="text-[var(--third-color)] text-[var(--big-font)] text-center mt-[10vh]">
+        Add a New Trip
+      </h1>
       <div className="flex flex-col items-center justify-center">
         {error && <div className="text-red-700">{error}</div>}
         {success && <div className="text-green-700">{success}</div>}
 
-        <form onSubmit={handleCreateTrip} className="flex flex-col items-center">
+        <form
+          onSubmit={handleCreateTrip}
+          className="flex flex-col items-center"
+        >
           <div className="mt-2.5 relative">
             <h3 className="text-[var(--second-color)] text-lg">Trip name </h3>
             <input
@@ -91,7 +105,9 @@ export default function CreateTripPage() {
             />
           </div>
           <div className="mt-2.5 relative">
-            <h3 className="text-[var(--second-color)] text-lg">Total Budget </h3>
+            <h3 className="text-[var(--second-color)] text-lg">
+              Total Budget{" "}
+            </h3>
             <input
               id="text-input-totalBudget"
               type="text"
@@ -103,11 +119,14 @@ export default function CreateTripPage() {
             />
           </div>
 
-          <button className="btn rounded-xl h-[5vh] my-2 w-[30vw] bg-[var(--third-color)] text-white" type="submit">
+          <button
+            className="btn rounded-xl h-[5vh] my-2 w-[30vw] bg-[var(--third-color)] text-white"
+            type="submit"
+          >
             Submit
           </button>
         </form>
       </div>
-    </div>
+    </>
   );
 }
