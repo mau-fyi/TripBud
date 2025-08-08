@@ -27,7 +27,7 @@ export default function DashboardPage() {
   return (
     <>
       <div className="header">
-        <button className="btn bg-white border-b-2 border-[var(--third-color)] cursor-pointer text-sm">
+        <button className="btn bg-white border-b-2 border-[var(--third-color)] cursor-pointer text-sm mr-8">
           Hi{" "}
           <span className="" id="nameSpan">
             {userName}
@@ -36,7 +36,7 @@ export default function DashboardPage() {
         </button>
         <Link
           href="/trip/create"
-          className="btn bg-[var(--third-color)] text-white rounded-lg px-4 py-2 min-w-[8vw]"
+          className="btn bg-[var(--third-color)] text-white rounded-lg px-4 py-2 min-w-[8vw] mr-8"
         >
           Create a Trip
         </Link>
