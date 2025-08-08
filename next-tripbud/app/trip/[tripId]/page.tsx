@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import type { Trip, Event } from "@/lib/definitions";
+import { dummyEvents, dummyTrip } from "@/lib/placeholder-data";
+import { Trip, Event } from "@/lib/definitions";
 
 export default function TripDashboardPage() {
   const [userName, setUserName] = useState("testuser");
@@ -14,7 +15,8 @@ export default function TripDashboardPage() {
   const { tripId } = params;
 
   useEffect(() => {
-    
+    setEvents(dummyEvents);
+    setTrip(dummyTrip);
   }, [tripId]);
 
   return (
@@ -40,7 +42,7 @@ export default function TripDashboardPage() {
           <h1 className="text-[var(--third-color)] text-3xl mt-[5vh]">
             Trip to{" "}
             <span className="text-[var(--main-color)]" id="destination">
-              {trip?.title}
+              {trip?.name}
             </span>
           </h1>
         </div>
@@ -77,11 +79,11 @@ export default function TripDashboardPage() {
                   className="text-[var(--second-color)] px-2"
                   id="startDate"
                 >
-                  {trip ? new Date(trip.start).toDateString() : ""}
+                  {trip ? new Date(trip.startDate).toDateString() : ""}
                 </span>
                 <span className=""> to </span>
                 <span className="text-[var(--second-color)] px-2" id="endDate">
-                  {trip ? new Date(trip.end).toDateString() : ""}
+                  {trip ? new Date(trip.endDate).toDateString() : ""}
                 </span>
               </div>
 
@@ -91,7 +93,7 @@ export default function TripDashboardPage() {
                   className="text-[var(--second-color)] px-2"
                   id="participants"
                 >
-                  {trip?.names.join(", ")}
+                  {trip?.participants.map((p) => p.name).join(", ")}
                 </span>
               </div>
             </div>
@@ -107,17 +109,15 @@ export default function TripDashboardPage() {
             >
               {events.map((event) => (
                 <div
-                  key={event.eventID}
+                  key={event.id}
                   className="border-2 border-[var(--third-color)] rounded-lg m-2 p-2 w-[10vw]"
                 >
-                  <h3 className="text-base">{event.title}</h3>
+                  <h3 className="text-base">{event.name}</h3>
                   <p className="text-sm">
                     Estimated Cost $ {event.estimatedCost}
                   </p>
                   <p className="text-sm">Location: {event.location}</p>
-                  <p className="text-sm">
-                    {new Date(event.date).toDateString()}
-                  </p>
+                  <p className="text-sm">{event.startTime.toDateString()}</p>
                 </div>
               ))}
             </div>

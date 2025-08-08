@@ -17,7 +17,7 @@ export default function CreateEventPage() {
   const params = useParams();
   const { tripId } = params;
 
-  const handleCreateEvent = async (e) => {
+  const handleCreateEvent = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     console.log("Creating event with the following data:");
