@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export default function DashboardPage() {
   const [userName, setUserName] = useState("testuser");
-  const [trips, setTrips] = useState([]);
+  const [trips, setTrips] = useState<>([]);
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [budget, setBudget] = useState(null);
   const router = useRouter();

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import type { Trip } from "@/lib/definitions";
 
 export default function CreateTripPage() {
   const [userName, setUserName] = useState("testuser");
@@ -18,8 +19,16 @@ export default function CreateTripPage() {
   const handleCreateTrip = async (e) => {
     e.preventDefault();
 
+    const newTrip: Omit<Trip, 'id'> = {
+      name: title,
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+      participants: participants.split(',').map(name => ({ id: '', name, email: '' })),
+      totalBudget: parseFloat(totalBudget),
+    };
+
     console.log("Creating trip with the following data:");
-    console.log({ title, startDate, endDate, participants, totalBudget });
+    console.log(newTrip);
 
     setSuccess("Trip creation simulated! Check the console for the data.");
     setTimeout(() => {

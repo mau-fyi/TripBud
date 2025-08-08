@@ -3,45 +3,18 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import type { Trip, Event } from "@/lib/definitions";
 
 export default function TripDashboardPage() {
   const [userName, setUserName] = useState("testuser");
-  const [trip, setTrip] = useState(null);
-  const [events, setEvents] = useState([]);
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [events, setEvents] = useState<Event[]>([]);
   const router = useRouter();
   const params = useParams();
   const { tripId } = params;
 
   useEffect(() => {
-    // Dummy trip data
-    const dummyTrip = {
-      tripID: tripId,
-      title: "Paris Adventure",
-      totalBudget: 2000,
-      start: "2025-08-15T00:00:00.000Z",
-      end: "2025-08-22T00:00:00.000Z",
-      names: ["Alice", "Bob"],
-    };
-    setTrip(dummyTrip);
-
-    // Dummy events data
-    const dummyEvents = [
-      {
-        eventID: "1",
-        title: "Eiffel Tower Visit",
-        estimatedCost: 50,
-        location: "Champ de Mars, 5 Avenue Anatole France, 75007 Paris, France",
-        date: "2025-08-16T00:00:00.000Z",
-      },
-      {
-        eventID: "2",
-        title: "Louvre Museum Tour",
-        estimatedCost: 75,
-        location: "Rue de Rivoli, 75001 Paris, France",
-        date: "2025-08-17T00:00:00.000Z",
-      },
-    ];
-    setEvents(dummyEvents);
+    
   }, [tripId]);
 
   return (

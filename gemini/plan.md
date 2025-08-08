@@ -21,8 +21,8 @@ The existing HTML files will be mapped to Next.js routes using the App Router. T
 
 | Old File                   | New Next.js Route                         | Notes                                                                  |
 | -------------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
-| `index.html`               | `app/page.txs`                            | The main landing page.                                                 |
-| `pages/dashboard.html`     | `app/dashboard/page.txs`                  | The user's main dashboard, showing their trips and budget information. |
+| `index.html`               | `app/welcome/page.txs`                    | The main landing page.                                                 |
+| `pages/dashboard.html`     | `app/page.txs`                            | The user's main dashboard, showing their trips and budget information. |
 | `pages/tripDashboard.html` | `app/trip/[tripId]/page.txs`              | The dashboard for a specific trip, showing events and trip details.    |
 | `trip/creatTrip.html`      | `app/trip/create/page.txs`                | The form for creating a new trip.                                      |
 | `trip/createEvent.html`    | `app/trip/[tripId]/event/create/page.txs` | The form for creating a new event within a trip.                       |
