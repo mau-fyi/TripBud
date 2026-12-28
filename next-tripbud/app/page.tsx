@@ -13,7 +13,12 @@ export default function DashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    setTrips(dummyTrips);
+    const fetchTrips = async () => {
+      const response = await fetch('/api/trips');
+      const data = await response.json();
+      setTrips(data);
+    };
+    fetchTrips();
   }, []);
 
   const handleTripClick = (trip: Trip) => {

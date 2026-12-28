@@ -27,13 +27,22 @@ export default function CreateTripPage() {
       totalBudget: parseFloat(totalBudget),
     };
 
-    console.log("Creating trip with the following data:");
-    console.log(newTrip);
+    const response = await fetch('/api/trips', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(newTrip),
+    });
 
-    setSuccess("Trip creation simulated! Check the console for the data.");
-    setTimeout(() => {
-      router.push("/");
-    }, 2000);
+    if (response.ok) {
+      setSuccess("Trip creation simulated! Check the console for the data.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+    } else {
+      setError('Something went wrong!');
+    }
   };
 
   return (

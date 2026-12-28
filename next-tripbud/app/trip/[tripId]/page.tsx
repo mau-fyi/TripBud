@@ -15,8 +15,19 @@ export default function TripDashboardPage() {
   const { tripId } = params;
 
   useEffect(() => {
-    setEvents(dummyEvents);
-    setTrip(dummyTrip);
+    const fetchTripAndEvents = async () => {
+      const tripResponse = await fetch(`/api/trips/${tripId}`);
+      const tripData = await tripResponse.json();
+      setTrip(tripData);
+
+      const eventsResponse = await fetch(`/api/events?tripId=${tripId}`);
+      const eventsData = await eventsResponse.json();
+      setEvents(eventsData);
+    };
+
+    if (tripId) {
+      fetchTripAndEvents();
+    }
   }, [tripId]);
 
   return (

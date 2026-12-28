@@ -61,7 +61,7 @@ We will migrate from Google Cloud Datastore to a PostgreSQL database, using Pris
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-}
+} 
 
 generator client {
   provider = "prisma-client-js"
