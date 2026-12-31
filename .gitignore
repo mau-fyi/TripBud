@@ -1,2 +1,4 @@
 *.local
 *.local/**
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
