@@ -2,9 +2,9 @@
 
 ## 1. Contracts, Domain Rules, and Repository Port
 
-- [ ] 1.1 Create `src/contracts/friends.ts` (re-exported from `src/contracts/index.ts`) defining Zod schemas and DTO types for `FriendDto`, `FriendInviteLinkDto`, `FriendInvitePreviewDto`, `FriendRequestDto`, `SendFriendRequestInput`, and `FriendSearchQuery`, and verify `npm run typecheck` passes
-- [ ] 1.2 Create `src/domain/friends.ts` (re-exported from `src/domain/index.ts`) with pure helpers for canonical ordered friend pairs (`canonicalFriendPair(a, b)` throwing on self-pair) and cryptographically random URL-safe opaque invite code generation (`generateInviteCode()`), and add `tests/unit/domain-friends.test.ts` verifying ordering symmetry, self-pair rejection, and entropy/URL-safety via `npm run test:unit`
-- [ ] 1.3 Define `FriendRepository` in `src/application/ports/friend-repository.ts` (re-exported from `src/application/ports/index.ts`) covering invite code lookup/creation/regeneration, friend request creation/lookup/listing/status updates, and symmetric friendship creation/listing/search/deletion, and verify `npm run typecheck` passes
+- [x] 1.1 Create `src/contracts/friends.ts` (re-exported from `src/contracts/index.ts`) defining Zod schemas and DTO types for `FriendDto`, `FriendInviteLinkDto`, `FriendInvitePreviewDto`, `FriendRequestDto`, `SendFriendRequestInput`, and `FriendSearchQuery`, and verify `npm run typecheck` passes
+- [x] 1.2 Create `src/domain/friends.ts` (re-exported from `src/domain/index.ts`) with pure helpers for canonical ordered friend pairs (`canonicalFriendPair(a, b)` throwing on self-pair) and cryptographically random URL-safe opaque invite code generation (`generateInviteCode()`), and add `tests/unit/domain-friends.test.ts` verifying ordering symmetry, self-pair rejection, and entropy/URL-safety via `npm run test:unit`
+- [x] 1.3 Define `FriendRepository` in `src/application/ports/friend-repository.ts` (re-exported from `src/application/ports/index.ts`) covering invite code lookup/creation/regeneration, friend request creation/lookup/listing/status updates, and symmetric friendship creation/listing/search/deletion, and verify `npm run typecheck` passes
 
 ## 2. Database Schema, Migration, and Drizzle Friend Repository
 
