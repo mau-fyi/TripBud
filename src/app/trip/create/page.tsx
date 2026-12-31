@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { listFriendsUseCase } from "@/application/use-cases";
 import { PageHeader } from "@/app/_components/PageHeader";
 import { requireServerSessionUser } from "@/app/_lib/session";
+import { getNextRequestContainer } from "@/infrastructure/container";
 import { CreateTripForm } from "./_components/CreateTripForm";
 
 export const dynamic = "force-dynamic";
@@ -11,12 +13,17 @@ export const metadata: Metadata = {
 
 export default async function CreateTripPage() {
   const user = await requireServerSessionUser();
+  const container = await getNextRequestContainer();
+  const friends = await listFriendsUseCase(container, user);
 
   return (
     <div className="min-h-screen pb-12">
       <PageHeader
         username={user.username}
-        links={[{ href: "/dashboard", label: "Back to Dashboard" }]}
+        links={[
+          { href: "/friends", label: "Friends" },
+          { href: "/dashboard", label: "Back to Dashboard" },
+        ]}
       />
 
       <main className="mx-auto flex max-w-2xl flex-col items-center px-4">
@@ -24,7 +31,7 @@ export default async function CreateTripPage() {
           Add a New Trip
         </h1>
 
-        <CreateTripForm />
+        <CreateTripForm initialFriends={friends} />
       </main>
     </div>
   );

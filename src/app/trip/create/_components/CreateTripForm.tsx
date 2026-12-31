@@ -1,29 +1,70 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { StatusMessage } from "@/app/_components/StatusMessage";
+import type { FriendDto } from "@/contracts/friends";
 import { createTripRequestSchema, type TripDto } from "@/contracts/trips";
 import { getTodayCalendarDate } from "@/domain/date";
+import { parseParticipantUsernames } from "@/domain/validation";
 
-export function CreateTripForm() {
+interface CreateTripFormProps {
+  initialFriends?: FriendDto[];
+}
+
+export function CreateTripForm({ initialFriends = [] }: CreateTripFormProps) {
   const router = useRouter();
   const today = getTodayCalendarDate();
 
   const [title, setTitle] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [participants, setParticipants] = useState("");
+  const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
+  const [participantInput, setParticipantInput] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [totalBudget, setTotalBudget] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const selectedLower = useMemo(
+    () => new Set(selectedFriends.map((u) => u.toLowerCase())),
+    [selectedFriends],
+  );
+
+  const filteredSuggestions = useMemo(() => {
+    const query = participantInput.trim().toLowerCase();
+    return initialFriends.filter((friend) => {
+      if (selectedLower.has(friend.username.toLowerCase())) {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      return friend.username.toLowerCase().includes(query);
+    });
+  }, [initialFriends, participantInput, selectedLower]);
 
   function handleStartDateChange(nextStartDate: string) {
     setStartDate(nextStartDate);
     if (!nextStartDate || (endDate && endDate < nextStartDate)) {
       setEndDate("");
     }
+  }
+
+  function handleSelectFriend(username: string) {
+    if (!selectedLower.has(username.toLowerCase())) {
+      setSelectedFriends((prev) => [...prev, username]);
+    }
+    setParticipantInput("");
+    setShowSuggestions(false);
+  }
+
+  function handleRemoveFriendChip(username: string) {
+    setSelectedFriends((prev) =>
+      prev.filter((item) => item.toLowerCase() !== username.toLowerCase()),
+    );
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -37,12 +78,15 @@ export function CreateTripForm() {
       return;
     }
 
+    const typedParticipants = parseParticipantUsernames(participantInput);
+    const combinedParticipants = [...selectedFriends, ...typedParticipants];
+
     const validation = createTripRequestSchema.safeParse({
       title,
       startDate,
       endDate,
       totalBudget: parsedBudget,
-      participants,
+      participants: combinedParticipants,
     });
 
     if (!validation.success) {
@@ -78,6 +122,10 @@ export function CreateTripForm() {
       setSubmitting(false);
     }
   }
+
+  const listboxOpen =
+    showSuggestions &&
+    (participantInput.trim().length > 0 || filteredSuggestions.length > 0);
 
   return (
     <form
@@ -143,23 +191,105 @@ export function CreateTripForm() {
         </div>
       </div>
 
-      <div>
+      <div className="relative">
         <label
           htmlFor="text-input-participants"
           className="block text-xl font-medium text-[var(--second-color)]"
         >
-          Participants
+          Participants (Friends)
         </label>
+
+        {selectedFriends.length > 0 ? (
+          <div
+            data-testid="selected-participant-chips"
+            className="mt-2 flex flex-wrap gap-2"
+          >
+            {selectedFriends.map((username) => (
+              <span
+                key={username}
+                data-testid={`participant-chip-${username}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--main-color)] px-3 py-1 text-sm font-medium text-white"
+              >
+                {username}
+                <button
+                  type="button"
+                  aria-label={`Remove ${username}`}
+                  onClick={() => handleRemoveFriendChip(username)}
+                  className="cursor-pointer rounded-full px-1 text-xs font-bold hover:bg-black/15"
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        ) : null}
+
         <input
           id="text-input-participants"
           name="participants"
           type="text"
-          placeholder="Add multiple names separated by comma e.g. alice, bob"
-          value={participants}
-          onChange={(e) => setParticipants(e.target.value)}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={listboxOpen}
+          aria-controls="friend-suggestions-listbox"
+          autoComplete="off"
+          placeholder={
+            initialFriends.length > 0
+              ? "Search your friends to add..."
+              : "Add friends first to invite companions"
+          }
+          value={participantInput}
+          onFocus={() => setShowSuggestions(true)}
+          onBlur={() => {
+            setTimeout(() => setShowSuggestions(false), 150);
+          }}
+          onChange={(e) => {
+            setParticipantInput(e.target.value);
+            setShowSuggestions(true);
+          }}
           disabled={submitting}
           className="tb-input mt-2 w-full py-1.5 text-base"
         />
+
+        {listboxOpen ? (
+          <ul
+            id="friend-suggestions-listbox"
+            role="listbox"
+            data-testid="friend-suggestions"
+            className="absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-[10px] border-2 border-[var(--third-color)] bg-white shadow-md"
+          >
+            {filteredSuggestions.length > 0 ? (
+              filteredSuggestions.map((friend) => (
+                <li key={friend.id} role="option" aria-selected={false}>
+                  <button
+                    type="button"
+                    data-testid={`friend-suggestion-${friend.username}`}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelectFriend(friend.username);
+                    }}
+                    className="w-full cursor-pointer px-4 py-2 text-left text-sm text-[#111827] hover:bg-[var(--beige-color)]"
+                  >
+                    {friend.username}
+                  </button>
+                </li>
+              ))
+            ) : (
+              <li className="px-4 py-2 text-sm text-[var(--second-color)]">
+                No matching friends found.
+              </li>
+            )}
+          </ul>
+        ) : null}
+
+        {initialFriends.length === 0 ? (
+          <p className="mt-1.5 text-xs text-[var(--second-color)]">
+            Only accepted friends can be added to a trip.{" "}
+            <Link href="/friends" className="underline">
+              Manage friends
+            </Link>
+          </p>
+        ) : null}
       </div>
 
       <div>

@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { registerUserViaApi, signUpViaUi, uniqueUser } from "./helpers";
+import {
+  befriendPageUserWithCookieUser,
+  registerUserViaApi,
+  signUpViaUi,
+  uniqueUser,
+} from "./helpers";
 
 test.describe("trip and event full parity journey", () => {
   test("creates trip -> redirects to create event -> creates event -> renders trip dashboard & budget", async ({
@@ -11,10 +16,13 @@ test.describe("trip and event full parity journey", () => {
     await expect(page).toHaveURL(/\/login$/);
 
     const bob = uniqueUser("bob");
+    const stranger = uniqueUser("stranger");
     const alice = uniqueUser("alice");
 
-    await registerUserViaApi(request, bob);
+    const bobCookie = await registerUserViaApi(request, bob);
+    await registerUserViaApi(request, stranger);
     await signUpViaUi(page, alice);
+    await befriendPageUserWithCookieUser(page, bobCookie);
 
     // Navigate to Create Trip
     await page.getByRole("link", { name: "Create a Trip" }).click();
@@ -38,16 +46,28 @@ test.describe("trip and event full parity journey", () => {
     await startInput.fill("2027-08-15");
     await endInput.fill("2027-08-22");
 
-    // Unknown participant renders inline error without leaving page
+    // Autofill never suggests non-friends; submitting a non-friend or unknown user renders identical non-enumerating error
     await page.locator("#text-input-title").fill("Paris Adventure");
-    await page.locator("#text-input-participants").fill("nonexistent_user_xyz");
+    await page.locator("#text-input-participants").fill(stranger.username);
+    await expect(page.getByTestId("friend-suggestions")).not.toContainText(
+      stranger.username,
+    );
     await page.locator("#text-input-totalBudget").fill("2000");
     await page.locator("#submit-btn").click();
-    await expect(page.getByTestId("status-error")).toContainText(/not found/i);
+    const strangerError = await page.getByTestId("status-error").textContent();
+    expect(strangerError).toMatch(/accepted friends/i);
     await expect(page).toHaveURL(/\/trip\/create$/);
 
-    // Valid participant creates trip and redirects straight to Create Event
-    await page.locator("#text-input-participants").fill(bob.username);
+    await page.locator("#text-input-participants").fill("nonexistent_user_xyz");
+    await page.locator("#submit-btn").click();
+    await expect(page.getByTestId("status-error")).toHaveText(strangerError!);
+
+    // Select accepted friend bob via autofill dropdown chip
+    await page.locator("#text-input-participants").fill("bob");
+    await page.getByTestId(`friend-suggestion-${bob.username}`).click();
+    await expect(
+      page.getByTestId(`participant-chip-${bob.username}`),
+    ).toBeVisible();
     await page.locator("#submit-btn").click();
     await expect(page).toHaveURL(/\/trip\/[^/]+\/event\/create$/);
 

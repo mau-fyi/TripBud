@@ -16,11 +16,19 @@ export function uniqueUser(prefix: string): {
   };
 }
 
+const E2E_ORIGIN =
+  process.env.PLAYWRIGHT_BASE_URL ??
+  `http://127.0.0.1:${process.env.PLAYWRIGHT_PORT ?? "3100"}`;
+
 export async function registerUserViaApi(
   request: APIRequestContext,
   user: { username: string; email: string; password: string },
-): Promise<void> {
+): Promise<string> {
   const res = await request.post("/api/auth/sign-up/email", {
+    headers: {
+      cookie: "",
+      origin: E2E_ORIGIN,
+    },
     data: {
       name: user.username,
       username: user.username,
@@ -29,6 +37,36 @@ export async function registerUserViaApi(
     },
   });
   expect(res.status()).toBe(200);
+  const setCookie = res.headers()["set-cookie"] ?? "";
+  return setCookie
+    .split(/,(?=\s*[^;]+=)/)
+    .map((part) => part.split(";")[0]!.trim())
+    .filter(Boolean)
+    .join("; ");
+}
+
+export async function befriendPageUserWithCookieUser(
+  page: Page,
+  otherUserCookie: string,
+): Promise<void> {
+  // Page user gets their invite link
+  const linkRes = await page.request.get("/api/friends/invite-link");
+  expect(linkRes.status()).toBe(200);
+  const { code } = (await linkRes.json()) as { code: string };
+
+  // Other user sends friend request using that invite code
+  const sendRes = await page.request.post("/api/friends/requests", {
+    headers: { cookie: otherUserCookie },
+    data: { inviteCode: code },
+  });
+  expect(sendRes.status()).toBe(201);
+  const req = (await sendRes.json()) as { id: string };
+
+  // Page user approves the incoming request
+  const approveRes = await page.request.post(
+    `/api/friends/requests/${req.id}/approve`,
+  );
+  expect(approveRes.status()).toBe(200);
 }
 
 export async function signUpViaUi(

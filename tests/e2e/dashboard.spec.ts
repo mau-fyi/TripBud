@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { registerUserViaApi, signUpViaUi, uniqueUser } from "./helpers";
+import {
+  befriendPageUserWithCookieUser,
+  registerUserViaApi,
+  signUpViaUi,
+  uniqueUser,
+} from "./helpers";
 
 test.describe("dashboard parity", () => {
   test("shows initial prompt, highlights selected trip with Go To Trip, displays event-based budget, and logs out", async ({
@@ -9,8 +14,15 @@ test.describe("dashboard parity", () => {
     const bob = uniqueUser("bob");
     const alice = uniqueUser("alice");
 
-    await registerUserViaApi(request, bob);
+    const bobCookie = await registerUserViaApi(request, bob);
     await signUpViaUi(page, alice);
+    await befriendPageUserWithCookieUser(page, bobCookie);
+
+    // Dashboard header links to Friends page
+    await expect(page.getByRole("link", { name: "Friends" })).toHaveAttribute(
+      "href",
+      "/friends",
+    );
 
     // Initial state before selecting a trip
     await expect(page.getByText("Select a trip to begin!")).toBeVisible();
