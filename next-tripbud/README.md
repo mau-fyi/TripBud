@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TripBud (Next.js)
 
-## Getting Started
+Vendor-neutral Next.js 15 App Router implementation of TripBud with 1:1 parity against the legacy GCP/Java application (`../gcp-tripbud`).
 
-First, run the development server:
+## Architecture
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+src/
+  contracts/       # Shared Zod validation schemas & wire DTOs
+  domain/          # Pure business logic (event-based budget math, date bounds, errors)
+  application/     # Port interfaces (repos, AuthSessionPort) & use-cases
+  infrastructure/  # Drizzle PostgreSQL/PGlite client, repositories, HttpOnly cookie session
+  app/             # Next.js App Router pages, shared UI components, thin Route Handlers
+drizzle/           # Versioned PostgreSQL SQL migrations
+tests/
+  unit/            # Vitest pure domain & use-case unit tests
+  integration/     # Vitest Drizzle & API route tests (PGlite locally, Postgres 16 in CI)
+  e2e/             # Playwright full browser parity tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quick Start (Zero-Daemon Local Dev with PGlite)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+When `DATABASE_URL` is omitted, TripBud automatically runs against in-process PGlite and applies Drizzle migrations on startup.
 
-## Learn More
+## Local PostgreSQL 16 + Standalone Container (Podman or Docker)
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` if you want to customize secrets, then run:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Podman
+podman compose up --build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Or Docker
+docker compose up --build
+```
 
-## Deploy on Vercel
+This starts PostgreSQL 16, applies SQL migrations (`npm run db:migrate`), and runs the multi-stage standalone Next.js container at `http://localhost:3000`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment Variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `.env.example`:
+- `DB_DRIVER`: `pg` (default when `DATABASE_URL` is set) or `pglite`
+- `DATABASE_URL`: PostgreSQL connection string (required when `DB_DRIVER=pg`)
+- `PGLITE_DATA_DIR`: optional directory for persistent local PGlite data
+- `SESSION_SECRET`: signing secret for `HttpOnly` session cookies (**required in production**, minimum 32 chars)
+- `SESSION_COOKIE_SECURE`: optional `true`/`false` override (defaults to `true` in production)
+
+## Verification & Testing
+
+```bash
+npm run typecheck         # TypeScript strict check
+npm run lint              # ESLint (Next.js core-web-vitals + TypeScript)
+npm run test:unit         # Vitest unit tests (contracts, domain, use-cases)
+npm run test:integration  # Vitest DB + API route integration tests (PGlite or DATABASE_URL)
+npm run build             # Production Next.js standalone build
+npm run test:e2e          # Playwright end-to-end browser parity suite
+```
+
+## Database Migrations
+
+```bash
+npm run db:generate       # Generate Drizzle SQL migrations from src/infrastructure/db/schema.ts
+npm run db:migrate        # Apply SQL migrations to the configured database
+```
