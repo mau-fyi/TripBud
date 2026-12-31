@@ -25,7 +25,7 @@
 ## 5. Next.js API Route Handlers
 
 - [x] 5.1 Implement thin auth API routes (`POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`) and HTTP error mapper (`src/app/api/_lib/http.ts`); verify status codes (`201`, `200`, `400`, `401`, `404`, `409`), `Set-Cookie` flags (`HttpOnly`, `SameSite=Lax`), and session verification via `npm run test:integration`
-- [ ] 5.2 Implement trip API routes (`GET/POST /api/trips`, `GET /api/trips/[tripId]`) with awaited Next.js 15 `params`; verify auth enforcement, participant authorization (`403`), unknown participant rejection, and solo trip creation via `npm run test:integration`
+- [x] 5.2 Implement trip API routes (`GET/POST /api/trips`, `GET /api/trips/[tripId]`) with awaited Next.js 15 `params`; verify auth enforcement, participant authorization (`403`), unknown participant rejection, and solo trip creation via `npm run test:integration`
 - [ ] 5.3 Implement event and budget API routes (`GET/POST /api/trips/[tripId]/events`, `POST /api/events/[eventId]/participants`, `GET /api/trips/[tripId]/budget`, `GET /api/budget`); verify date-range enforcement, empty events `[]`, partial-success participant assignment, and exact event-based contribution math via `npm run test:integration`
 
 ## 6. Frontend 1:1 UI Parity (App Router Pages & Theme)
