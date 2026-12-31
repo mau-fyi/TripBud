@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   getCurrentUserUseCase,
-  loginUseCase,
+  getOptionalCurrentUserUseCase,
   logoutUseCase,
-  signupUseCase,
 } from "@/application/use-cases/auth";
 import {
   createTripUseCase,
@@ -11,7 +10,6 @@ import {
   listUserTripsUseCase,
 } from "@/application/use-cases/trips";
 import {
-  ConflictError,
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
@@ -30,46 +28,17 @@ function setup() {
   return { userRepo, tripRepo, authSession };
 }
 
-describe("auth use-cases", () => {
-  it("signs up a new user, sets session, and returns profile", async () => {
+describe("auth session use-cases", () => {
+  it("resolves active user session and clears session on logout", async () => {
     const deps = setup();
-    const res = await signupUseCase(deps, { username: "alice" });
-    expect(res.user.username).toBe("alice");
-    expect(await deps.authSession.getCurrentSession()).toEqual(res.user);
-  });
+    const bob = await deps.userRepo.create("bob");
+    await deps.authSession.createSession(bob);
 
-  it("rejects duplicate signup with ConflictError without setting session", async () => {
-    const deps = setup();
-    await deps.userRepo.create("alice");
-    await expect(signupUseCase(deps, { username: "alice" })).rejects.toThrow(
-      ConflictError,
-    );
-    expect(await deps.authSession.getCurrentSession()).toBeNull();
-  });
-
-  it("rejects invalid usernames on signup and login with ValidationError", async () => {
-    const deps = setup();
-    await expect(signupUseCase(deps, { username: "bad!" })).rejects.toThrow(
-      ValidationError,
-    );
-    await expect(loginUseCase(deps, { username: "" })).rejects.toThrow(
-      ValidationError,
-    );
-  });
-
-  it("logs in existing user, rejects unknown user, and clears session on logout", async () => {
-    const deps = setup();
-    const created = await deps.userRepo.create("bob");
-
-    await expect(loginUseCase(deps, { username: "ghost" })).rejects.toThrow(
-      NotFoundError,
-    );
-
-    const loggedIn = await loginUseCase(deps, { username: "bob" });
-    expect(loggedIn.user).toEqual(created);
-    expect(await getCurrentUserUseCase(deps)).toEqual({ user: created });
+    expect(await getCurrentUserUseCase(deps)).toEqual({ user: bob });
+    expect(await getOptionalCurrentUserUseCase(deps)).toEqual(bob);
 
     await logoutUseCase(deps);
+    expect(await getOptionalCurrentUserUseCase(deps)).toBeNull();
     await expect(getCurrentUserUseCase(deps)).rejects.toThrow(UnauthorizedError);
   });
 
@@ -97,17 +66,17 @@ describe("trip use-cases", () => {
     expect(await listUserTripsUseCase(deps, alice)).toHaveLength(1);
   });
 
-  it("deduplicates creator and repeated participants on trip creation", async () => {
+  it("deduplicates creator and repeated participants case-insensitively on trip creation", async () => {
     const deps = setup();
-    const alice = await deps.userRepo.create("alice");
-    const bob = await deps.userRepo.create("bob");
+    const alice = await deps.userRepo.create("Alice");
+    const bob = await deps.userRepo.create("Bob");
 
     const trip = await createTripUseCase(deps, alice, {
       title: "Paris",
       startDate: "2027-07-01",
       endDate: "2027-07-05",
       totalBudget: 2000,
-      participants: "alice, bob, bob, alice",
+      participants: "alice, bob, BOB, Alice",
     });
 
     expect(trip.participants).toEqual([alice, bob]);

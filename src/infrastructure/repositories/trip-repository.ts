@@ -70,6 +70,7 @@ export class DrizzleTripRepository implements TripRepository {
       .select({
         id: users.id,
         username: users.username,
+        displayUsername: users.displayUsername,
       })
       .from(tripParticipants)
       .innerJoin(users, eq(tripParticipants.userId, users.id))
@@ -83,7 +84,10 @@ export class DrizzleTripRepository implements TripRepository {
       endDate: tripRow.endDate,
       totalBudget: Number(tripRow.totalBudget),
       createdBy: tripRow.createdBy,
-      participants: participantRows,
+      participants: participantRows.map((row) => ({
+        id: row.id,
+        username: row.displayUsername ?? row.username,
+      })),
     };
   }
 
@@ -113,6 +117,7 @@ export class DrizzleTripRepository implements TripRepository {
         tripId: tripParticipants.tripId,
         id: users.id,
         username: users.username,
+        displayUsername: users.displayUsername,
       })
       .from(tripParticipants)
       .innerJoin(users, eq(tripParticipants.userId, users.id))
@@ -122,7 +127,7 @@ export class DrizzleTripRepository implements TripRepository {
     const participantsByTrip = new Map<string, UserRecord[]>();
     for (const row of allParticipants) {
       const list = participantsByTrip.get(row.tripId) ?? [];
-      list.push({ id: row.id, username: row.username });
+      list.push({ id: row.id, username: row.displayUsername ?? row.username });
       participantsByTrip.set(row.tripId, list);
     }
 

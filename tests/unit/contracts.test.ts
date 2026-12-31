@@ -6,8 +6,9 @@ import {
   calendarDateSchema,
   createEventRequestSchema,
   createTripRequestSchema,
-  loginRequestSchema,
-  signupRequestSchema,
+  loginCredentialsSchema,
+  passwordSchema,
+  signupCredentialsSchema,
   usernameSchema,
 } from "@/contracts";
 
@@ -34,7 +35,7 @@ describe("auth contracts", () => {
 
   it("rejects usernames with spaces or symbols", () => {
     for (const invalid of ["alice!", "alice smith", "alice-1", "alice@x"]) {
-      const res = signupRequestSchema.safeParse({ username: invalid });
+      const res = usernameSchema.safeParse(invalid);
       expect(res.success).toBe(false);
       if (!res.success) {
         expect(res.error.issues[0]?.message).toMatch(/improper characters/i);
@@ -42,10 +43,45 @@ describe("auth contracts", () => {
     }
   });
 
-  it("parses login payloads identically to signup payloads", () => {
-    expect(loginRequestSchema.parse({ username: "bob_99" })).toEqual({
-      username: "bob_99",
+  it("validates password bounds (12..128) and signup/login credential schemas", () => {
+    expect(passwordSchema.safeParse("short123456").success).toBe(false);
+    expect(passwordSchema.safeParse("a".repeat(129)).success).toBe(false);
+    expect(passwordSchema.parse("strong-pass-12")).toBe("strong-pass-12");
+
+    expect(
+      signupCredentialsSchema.parse({
+        username: "Alice_01",
+        email: "  Alice@Example.com ",
+        password: "strong-password-123",
+      }),
+    ).toEqual({
+      username: "Alice_01",
+      email: "alice@example.com",
+      password: "strong-password-123",
     });
+
+    expect(
+      signupCredentialsSchema.safeParse({
+        username: "alice",
+        email: "not-an-email",
+        password: "strong-password-123",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      loginCredentialsSchema.parse({
+        identifier: "  alice@example.com  ",
+        password: "any-non-empty-password",
+      }),
+    ).toEqual({
+      identifier: "alice@example.com",
+      password: "any-non-empty-password",
+    });
+
+    expect(
+      loginCredentialsSchema.safeParse({ identifier: " ", password: "x" })
+        .success,
+    ).toBe(false);
   });
 });
 
