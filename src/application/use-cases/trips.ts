@@ -1,9 +1,9 @@
 import { createTripRequestSchema, type TripDto } from "@/contracts/trips";
 import type {
+  FriendRepository,
   SessionUser,
   TripRecord,
   TripRepository,
-  UserRepository,
 } from "@/application/ports";
 import {
   assertValidUsername,
@@ -13,9 +13,12 @@ import {
   ValidationError,
 } from "@/domain";
 
+export const NON_FRIEND_PARTICIPANT_ERROR =
+  "All additional trip participants must be your accepted friends.";
+
 export interface TripUseCaseDeps {
   tripRepo: TripRepository;
-  userRepo: UserRepository;
+  friendRepo: FriendRepository;
 }
 
 export function toTripDto(record: TripRecord): TripDto {
@@ -53,21 +56,25 @@ export async function createTripUseCase(
 
   const participantIds: string[] = [currentUser.id];
   const seenIds = new Set<string>([currentUser.id]);
+  const creatorLower = currentUser.username.toLowerCase();
+  const nonSelfUsernames = extraUsernames.filter(
+    (username) => username.toLowerCase() !== creatorLower,
+  );
 
-  if (extraUsernames.length > 0) {
-    const foundUsers = await deps.userRepo.findManyByUsernames(extraUsernames);
-    const byUsername = new Map(
-      foundUsers.map((u) => [u.username.toLowerCase(), u]),
+  if (nonSelfUsernames.length > 0) {
+    const acceptedFriends = await deps.friendRepo.listFriends(currentUser.id);
+    const friendsByUsername = new Map(
+      acceptedFriends.map((friend) => [friend.username.toLowerCase(), friend]),
     );
 
-    for (const username of extraUsernames) {
-      const found = byUsername.get(username.toLowerCase());
-      if (!found) {
-        throw new NotFoundError(`User ${username} not found.`);
+    for (const username of nonSelfUsernames) {
+      const friend = friendsByUsername.get(username.toLowerCase());
+      if (!friend) {
+        throw new ValidationError(NON_FRIEND_PARTICIPANT_ERROR);
       }
-      if (!seenIds.has(found.id)) {
-        seenIds.add(found.id);
-        participantIds.push(found.id);
+      if (!seenIds.has(friend.id)) {
+        seenIds.add(friend.id);
+        participantIds.push(friend.id);
       }
     }
   }

@@ -7,16 +7,20 @@ import {
   type DbHandle,
 } from "@/infrastructure/db/client";
 import {
+  createDirectFriendship,
   createTestDbHandle,
   signupViaBetterAuth,
   truncateAllTables,
 } from "./helpers";
 
-async function signupAndGetCookie(username: string): Promise<string> {
-  const { response, cookie } = await signupViaBetterAuth(username);
+async function signupAndGetUser(
+  username: string,
+): Promise<{ cookie: string; id: string }> {
+  const { response, cookie, user } = await signupViaBetterAuth(username);
   expect(response.status).toBe(200);
   expect(cookie).toBeTruthy();
-  return cookie;
+  expect(user?.id).toBeTruthy();
+  return { cookie, id: user!.id };
 }
 
 describe("trips API routes integration", () => {
@@ -59,10 +63,13 @@ describe("trips API routes integration", () => {
     ).toBe(401);
   });
 
-  it("supports solo and multi-participant trip creation, scoping, 403, and 404 errors", async () => {
-    const aliceCookie = await signupAndGetCookie("alice");
-    const bobCookie = await signupAndGetCookie("bob");
-    const carolCookie = await signupAndGetCookie("carol");
+  it("supports solo and friend-only multi-participant trip creation, scoping, non-enumerating 400, 403, and 404 errors", async () => {
+    const alice = await signupAndGetUser("alice");
+    const bob = await signupAndGetUser("bob");
+    const carol = await signupAndGetUser("carol");
+    const aliceCookie = alice.cookie;
+    const bobCookie = bob.cookie;
+    const carolCookie = carol.cookie;
 
     const initial = await tripsGet(
       new Request("http://localhost/api/trips", {
@@ -72,7 +79,8 @@ describe("trips API routes integration", () => {
     expect(initial.status).toBe(200);
     expect(await initial.json()).toEqual([]);
 
-    const badParticipant = await tripsPost(
+    // Both unregistered username and registered non-friend return identical non-enumerating 400
+    const unknownParticipant = await tripsPost(
       new Request("http://localhost/api/trips", {
         method: "POST",
         headers: { "content-type": "application/json", cookie: aliceCookie },
@@ -85,7 +93,27 @@ describe("trips API routes integration", () => {
         }),
       }),
     );
-    expect(badParticipant.status).toBe(404);
+    const nonFriendParticipant = await tripsPost(
+      new Request("http://localhost/api/trips", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: aliceCookie },
+        body: JSON.stringify({
+          title: "Paris",
+          startDate: "2027-08-15",
+          endDate: "2027-08-22",
+          totalBudget: 2000,
+          participants: ["bob"],
+        }),
+      }),
+    );
+    expect(unknownParticipant.status).toBe(400);
+    expect(nonFriendParticipant.status).toBe(400);
+    const unknownBody = await unknownParticipant.json();
+    const nonFriendBody = await nonFriendParticipant.json();
+    expect(nonFriendBody).toEqual(unknownBody);
+
+    // Establish accepted friendship between Alice and Bob
+    await createDirectFriendship(handle, alice.id, bob.id);
 
     const soloRes = await tripsPost(
       new Request("http://localhost/api/trips", {

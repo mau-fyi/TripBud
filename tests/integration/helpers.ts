@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
 import { POST as betterAuthPost } from "@/app/api/auth/[...all]/route";
+import { canonicalFriendPair } from "@/domain/friends";
 import { parseEnv } from "@/infrastructure/config/env";
 import { createDbHandle, type DbHandle } from "@/infrastructure/db/client";
+import { friendships } from "@/infrastructure/db/schema";
 
 export const TEST_PASSWORD = "StrongPassword123!";
 export const TEST_ORIGIN = "http://localhost:3000";
@@ -77,4 +79,16 @@ export async function signupViaBetterAuth(
   }
 
   return { response, cookie, user };
+}
+
+export async function createDirectFriendship(
+  handle: DbHandle,
+  userIdA: string,
+  userIdB: string,
+): Promise<void> {
+  const [userAId, userBId] = canonicalFriendPair(userIdA, userIdB);
+  await handle.db
+    .insert(friendships)
+    .values({ userAId, userBId })
+    .onConflictDoNothing();
 }

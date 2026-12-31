@@ -10,21 +10,24 @@ import {
 import { ForbiddenError, NotFoundError, ValidationError } from "@/domain/errors";
 import {
   InMemoryEventRepository,
+  InMemoryFriendRepository,
   InMemoryTripRepository,
   InMemoryUserRepository,
 } from "./fakes";
 
 async function setup() {
   const userRepo = new InMemoryUserRepository();
+  const friendRepo = new InMemoryFriendRepository(userRepo);
   const tripRepo = new InMemoryTripRepository(userRepo);
   const eventRepo = new InMemoryEventRepository(userRepo);
 
   const alice = await userRepo.create("alice");
   const bob = await userRepo.create("bob");
   const carol = await userRepo.create("carol");
+  await friendRepo.addDirectFriendship(alice.id, bob.id);
 
   const trip = await createTripUseCase(
-    { tripRepo, userRepo },
+    { tripRepo, friendRepo },
     alice,
     {
       title: "Paris Adventure",
@@ -35,7 +38,7 @@ async function setup() {
     },
   );
 
-  return { userRepo, tripRepo, eventRepo, alice, bob, carol, trip };
+  return { userRepo, friendRepo, tripRepo, eventRepo, alice, bob, carol, trip };
 }
 
 describe("event use-cases", () => {

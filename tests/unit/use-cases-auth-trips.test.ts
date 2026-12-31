@@ -8,6 +8,7 @@ import {
   createTripUseCase,
   getTripByIdUseCase,
   listUserTripsUseCase,
+  NON_FRIEND_PARTICIPANT_ERROR,
 } from "@/application/use-cases/trips";
 import {
   ForbiddenError,
@@ -17,15 +18,17 @@ import {
 } from "@/domain/errors";
 import {
   InMemoryAuthSession,
+  InMemoryFriendRepository,
   InMemoryTripRepository,
   InMemoryUserRepository,
 } from "./fakes";
 
 function setup() {
   const userRepo = new InMemoryUserRepository();
+  const friendRepo = new InMemoryFriendRepository(userRepo);
   const tripRepo = new InMemoryTripRepository(userRepo);
   const authSession = new InMemoryAuthSession();
-  return { userRepo, tripRepo, authSession };
+  return { userRepo, friendRepo, tripRepo, authSession };
 }
 
 describe("auth session use-cases", () => {
@@ -66,10 +69,11 @@ describe("trip use-cases", () => {
     expect(await listUserTripsUseCase(deps, alice)).toHaveLength(1);
   });
 
-  it("deduplicates creator and repeated participants case-insensitively on trip creation", async () => {
+  it("deduplicates creator and repeated accepted friends case-insensitively on trip creation", async () => {
     const deps = setup();
     const alice = await deps.userRepo.create("Alice");
     const bob = await deps.userRepo.create("Bob");
+    await deps.friendRepo.addDirectFriendship(alice.id, bob.id);
 
     const trip = await createTripUseCase(deps, alice, {
       title: "Paris",
@@ -82,19 +86,44 @@ describe("trip use-cases", () => {
     expect(trip.participants).toEqual([alice, bob]);
   });
 
-  it("rejects unknown or invalid participant usernames on trip creation", async () => {
+  it("rejects unknown, non-friend, and pending-request usernames with identical non-enumerating ValidationError", async () => {
     const deps = setup();
     const alice = await deps.userRepo.create("alice");
+    await deps.userRepo.create("stranger");
+    const pendingFriend = await deps.userRepo.create("pendingPal");
+    await deps.friendRepo.createRequest(pendingFriend.id, alice.id);
 
-    await expect(
-      createTripUseCase(deps, alice, {
-        title: "Paris",
-        startDate: "2027-07-01",
-        endDate: "2027-07-05",
-        totalBudget: 2000,
-        participants: ["nobody"],
-      }),
-    ).rejects.toThrow(NotFoundError);
+    const captureError = async (participants: string[]) => {
+      try {
+        await createTripUseCase(deps, alice, {
+          title: "Paris",
+          startDate: "2027-07-01",
+          endDate: "2027-07-05",
+          totalBudget: 2000,
+          participants,
+        });
+        return null;
+      } catch (error) {
+        return error;
+      }
+    };
+
+    const unknownErr = await captureError(["nobody"]);
+    const strangerErr = await captureError(["stranger"]);
+    const pendingErr = await captureError(["pendingPal"]);
+
+    expect(unknownErr).toBeInstanceOf(ValidationError);
+    expect(strangerErr).toBeInstanceOf(ValidationError);
+    expect(pendingErr).toBeInstanceOf(ValidationError);
+    expect((unknownErr as ValidationError).message).toBe(
+      NON_FRIEND_PARTICIPANT_ERROR,
+    );
+    expect((strangerErr as ValidationError).message).toBe(
+      (unknownErr as ValidationError).message,
+    );
+    expect((pendingErr as ValidationError).message).toBe(
+      (unknownErr as ValidationError).message,
+    );
 
     await expect(
       createTripUseCase(deps, alice, {
@@ -112,6 +141,7 @@ describe("trip use-cases", () => {
     const alice = await deps.userRepo.create("alice");
     const bob = await deps.userRepo.create("bob");
     const carol = await deps.userRepo.create("carol");
+    await deps.friendRepo.addDirectFriendship(alice.id, bob.id);
 
     const trip = await createTripUseCase(deps, alice, {
       title: "Rome",

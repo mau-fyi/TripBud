@@ -13,16 +13,18 @@ import {
   type DbHandle,
 } from "@/infrastructure/db/client";
 import {
+  createDirectFriendship,
   createTestDbHandle,
   signupViaBetterAuth,
   truncateAllTables,
 } from "./helpers";
 
-async function signup(username: string): Promise<string> {
-  const { response, cookie } = await signupViaBetterAuth(username);
+async function signup(username: string): Promise<{ cookie: string; id: string }> {
+  const { response, cookie, user } = await signupViaBetterAuth(username);
   expect(response.status).toBe(200);
   expect(cookie).toBeTruthy();
-  return cookie;
+  expect(user?.id).toBeTruthy();
+  return { cookie, id: user!.id };
 }
 
 describe("events and budget API routes integration", () => {
@@ -42,9 +44,13 @@ describe("events and budget API routes integration", () => {
   });
 
   it("enforces event date bounds, empty event list, partial-success participants, and exact budget math", async () => {
-    const aliceCookie = await signup("alice");
-    const bobCookie = await signup("bob");
-    const carolCookie = await signup("carol");
+    const alice = await signup("alice");
+    const bob = await signup("bob");
+    const carol = await signup("carol");
+    const aliceCookie = alice.cookie;
+    const bobCookie = bob.cookie;
+    const carolCookie = carol.cookie;
+    await createDirectFriendship(handle, alice.id, bob.id);
 
     const tripRes = await tripsPost(
       new Request("http://localhost/api/trips", {
