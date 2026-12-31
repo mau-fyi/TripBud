@@ -2,8 +2,8 @@
 
 ## 1. Workspace, Dependencies, and Toolchain Setup
 
-- [ ] 1.1 Update `next-tripbud/package.json` with required runtime and dev dependencies (`zod`, `drizzle-orm`, `pg`, `jose`, `drizzle-kit`, `@electric-sql/pglite`, `vitest`, `@playwright/test`, `@types/pg`) and scripts (`typecheck`, `lint`, `test:unit`, `test:integration`, `test:e2e`, `db:generate`, `db:migrate`, `build`), run `npm install`, and verify `npm run typecheck` and `npm run lint` run cleanly
-- [ ] 1.2 Reorganize `next-tripbud/` to `src/` layout (`tsconfig.json` `@/*` -> `./src/*`, `next.config.ts` with `output: "standalone"`, `vitest.config.ts`, `playwright.config.ts`, `drizzle.config.ts`), copy legacy `gcp-tripbud/main/webapp/images/favicon.ico` to `next-tripbud/src/app/favicon.ico`, remove stale prototype files (`next-tripbud/app/`, `next-tripbud/lib/`), and verify `npm run typecheck` passes
+- [x] 1.1 Update `next-tripbud/package.json` with required runtime and dev dependencies (`zod`, `drizzle-orm`, `pg`, `jose`, `drizzle-kit`, `@electric-sql/pglite`, `vitest`, `@playwright/test`, `@types/pg`) and scripts (`typecheck`, `lint`, `test:unit`, `test:integration`, `test:e2e`, `db:generate`, `db:migrate`, `build`), run `npm install`, and verify `npm run typecheck` and `npm run lint` run cleanly
+- [x] 1.2 Reorganize `next-tripbud/` to `src/` layout (`tsconfig.json` `@/*` -> `./src/*`, `next.config.ts` with `output: "standalone"`, `vitest.config.ts`, `playwright.config.ts`, `drizzle.config.ts`), copy legacy `gcp-tripbud/main/webapp/images/favicon.ico` to `next-tripbud/src/app/favicon.ico`, remove stale prototype files (`next-tripbud/app/`, `next-tripbud/lib/`), and verify `npm run typecheck` passes
 - [ ] 1.3 Add `next-tripbud/.env.example` documenting `DATABASE_URL`, `DB_DRIVER`, and `SESSION_SECRET`, and verify environment config parsing fails fast in production when `SESSION_SECRET` is missing via a unit test
 
 ## 2. Shared Contracts and Pure Domain Layer
