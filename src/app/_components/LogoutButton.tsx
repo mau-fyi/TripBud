@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { authClient } from "@/infrastructure/auth/auth-client";
 
 interface LogoutButtonProps {
   className?: string;
@@ -18,7 +19,7 @@ export function LogoutButton({
   async function handleLogout() {
     setSubmitting(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await authClient.signOut();
       router.push("/");
       router.refresh();
     } finally {
