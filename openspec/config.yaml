@@ -1,32 +1,13 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Target Next.js application lives in next-tripbud/.
+  Treat gcp-tripbud/ as a read-only legacy parity reference; never modify or delete files under gcp-tripbud/.
+  Keep all runtime, auth, persistence, and deployment choices vendor-neutral (no GCP or proprietary auth SaaS).
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Organize work into small, single-concern, scoped commits (e.g., one commit per task or cohesive subtask; never mix refactors, cosmetic cleanups, and functional changes).
+      - Validate every commit before creating it by running the relevant checks inside next-tripbud/ (`npm run typecheck`, `npm run lint`, and the matching unit/integration/E2E tests) so every commit is green and bisectable.
+      - Keep changes strictly scoped to the active OpenSpec change; log out-of-scope follow-ups rather than expanding scope.
