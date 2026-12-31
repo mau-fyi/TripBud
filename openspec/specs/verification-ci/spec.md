@@ -10,7 +10,7 @@ Establishes automated testing, static analysis, continuous integration, and vend
 The system SHALL provide automated Vitest unit tests for pure domain logic and use-cases, and automated Vitest integration tests exercising repositories and API route handlers against a real PostgreSQL engine (PGlite locally/in sandboxes and PostgreSQL 16 in CI).
 
 #### Scenario: Running unit and integration tests without an external daemon
-- **WHEN** a developer or autonomous agent runs `npm run test:unit` and `npm run test:integration` inside `next-tripbud/` without a running external database server
+- **WHEN** a developer or autonomous agent runs `npm run test:unit` and `npm run test:integration` without a running external database server
 - **THEN** all unit tests and real-SQL PGlite integration tests execute and pass with zero cloud credentials or external services
 
 #### Scenario: Running integration tests against PostgreSQL 16
@@ -29,11 +29,11 @@ The repository SHALL include a GitHub Actions workflow at `.github/workflows/ci.
 
 #### Scenario: CI workflow validates every layer
 - **WHEN** a pull request or push triggers `.github/workflows/ci.yml`
-- **THEN** the workflow installs dependencies in `next-tripbud/`, runs TypeScript type-checking (`npm run typecheck`), ESLint (`npm run lint`), unit tests (`npm run test:unit`), database migrations and integration tests against a PostgreSQL 16 service container (`npm run test:integration`), production build (`npm run build`), and Playwright E2E tests (`npm run test:e2e`)
+- **THEN** the workflow installs dependencies, runs TypeScript type-checking (`npm run typecheck`), ESLint (`npm run lint`), unit tests (`npm run test:unit`), database migrations and integration tests against a PostgreSQL 16 service container (`npm run test:integration`), production build (`npm run build`), and Playwright E2E tests (`npm run test:e2e`)
 
 ### Requirement: Vendor-neutral containerization and local orchestration
-The system SHALL provide a portable multi-stage `Dockerfile` (using Next.js standalone output) and a `compose.yaml` (compatible with both Podman Compose and Docker Compose) under `next-tripbud/` with a documented `.env.example` and zero GCP or proprietary hosting dependencies.
+The system SHALL provide a portable multi-stage `Dockerfile` (using Next.js standalone output) and a `compose.yaml` (compatible with both Podman Compose and Docker Compose) at the repository root with a documented `.env.example` and zero GCP or proprietary hosting dependencies.
 
 #### Scenario: Portable build and startup configuration
-- **WHEN** an operator builds the container image from `next-tripbud/Dockerfile` or starts the stack via `compose.yaml` with standard environment variables (`DATABASE_URL`, `SESSION_SECRET`)
+- **WHEN** an operator builds the container image from `Dockerfile` or starts the stack via `compose.yaml` with standard environment variables (`DATABASE_URL`, `SESSION_SECRET`)
 - **THEN** the Next.js server runs against PostgreSQL with no proprietary cloud SDKs or platform-specific runtime requirements

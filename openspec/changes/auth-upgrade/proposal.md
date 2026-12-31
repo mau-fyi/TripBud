@@ -23,6 +23,6 @@ To preserve strict 1:1 parity during the initial `nextjs-parity-migration`, Trip
 
 ## Impact
 
-- **Affected layer**: Localized primarily to `next-tripbud/src/infrastructure/auth/`, `next-tripbud/src/infrastructure/db/schema.ts` (additive migrations), `next-tripbud/src/contracts/auth.ts`, `next-tripbud/src/application/use-cases/` (auth use-cases only), and `next-tripbud/src/app/(login|signup|api/auth)/`.
+- **Affected layer**: Localized primarily to `src/infrastructure/auth/`, `src/infrastructure/db/schema.ts` (additive migrations), `src/contracts/auth.ts`, `src/application/use-cases/` (auth use-cases only), and `src/app/(login|signup|api/auth)/`.
 - **Unchanged boundaries**: `domain/budget.ts`, `trip-management`, `event-management`, `budget-calculation`, and all trip/event UI routes continue consuming `AuthSessionPort.getCurrentSession()` with zero changes.
 - **Sequencing**: Blocked on completion and archival of `nextjs-parity-migration`.

@@ -1,13 +1,12 @@
 schema: spec-driven
 
 context: |
-  Target Next.js application lives in next-tripbud/.
-  Treat gcp-tripbud/ as a read-only legacy parity reference; never modify or delete files under gcp-tripbud/.
+  The Next.js application lives at the repository root (src/, drizzle/, tests/).
   Keep all runtime, auth, persistence, and deployment choices vendor-neutral (no GCP or proprietary auth SaaS).
 
 operations:
   apply:
     guidance:
       - Organize work into small, single-concern, scoped commits (e.g., one commit per task or cohesive subtask; never mix refactors, cosmetic cleanups, and functional changes).
-      - Validate every commit before creating it by running the relevant checks inside next-tripbud/ (`npm run typecheck`, `npm run lint`, and the matching unit/integration/E2E tests) so every commit is green and bisectable.
+      - Validate every commit before creating it by running the relevant checks (`npm run typecheck`, `npm run lint`, and the matching unit/integration/E2E tests) so every commit is green and bisectable.
       - Keep changes strictly scoped to the active OpenSpec change; log out-of-scope follow-ups rather than expanding scope.
