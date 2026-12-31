@@ -15,7 +15,7 @@
 
 - [x] 3.1 Define port interfaces in `next-tripbud/src/application/ports/` (`user-repository.ts`, `trip-repository.ts`, `event-repository.ts`, `auth-session.ts`) with zero Next.js or database imports and verify `npm run typecheck` passes
 - [x] 3.2 Implement auth use-cases (`signup`, `login`, `logout`, `getCurrentUser`) and trip use-cases (`createTrip`, `listUserTrips`, `getTripById`) in `next-tripbud/src/application/use-cases/`; verify all positive and negative paths (taken username, unknown user, solo trip, unknown participant, non-participant 403, deduplication) with Vitest unit tests using in-memory port fakes
-- [ ] 3.3 Implement event and budget use-cases (`createEvent`, `listTripEvents`, `addEventParticipants`, `getTripBudget`, `listUserBudgets`) in `next-tripbud/src/application/use-cases/`; verify date-bound rejection, empty event list `[]`, partial-success participant addition, unauthorized access, and event-based budget totals via `npm run test:unit`
+- [x] 3.3 Implement event and budget use-cases (`createEvent`, `listTripEvents`, `addEventParticipants`, `getTripBudget`, `listUserBudgets`) in `next-tripbud/src/application/use-cases/`; verify date-bound rejection, empty event list `[]`, partial-success participant addition, unauthorized access, and event-based budget totals via `npm run test:unit`
 
 ## 4. Infrastructure: Drizzle PostgreSQL/PGlite Persistence and Signed Session Adapter
 
