@@ -95,3 +95,8 @@ export async function resetGlobalDbForTests(): Promise<void> {
   globalForDb.__tripbudDbHandle = undefined;
   globalForDb.__tripbudReadyPromise = undefined;
 }
+
+export function setGlobalDbHandleForTests(handle: DbHandle): void {
+  globalForDb.__tripbudDbHandle = handle;
+  globalForDb.__tripbudReadyPromise = Promise.resolve(handle);
+}
