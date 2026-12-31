@@ -3,7 +3,7 @@
 ## 1. Better Auth Dependency, Environment, and Drizzle Schema
 
 - [ ] 1.1 Install `better-auth` and remove unused `jose` from `package.json`, update `src/infrastructure/config/env.ts` and `.env.example` for `BETTER_AUTH_SECRET` (with `SESSION_SECRET` fallback), `BETTER_AUTH_URL`, and optional `AUTH_RATE_LIMIT_MAX`, and verify via `npm run typecheck` and `tests/unit/env.test.ts`
-- [ ] 1.2 Extend `src/infrastructure/db/schema.ts` with Better Auth columns on `users` (`name`, `email`, `email_verified`, `image`, `display_username`, `updated_at`) and UUID-keyed `sessions`, `accounts`, and `verifications` tables, generate Drizzle SQL migration in `drizzle/`, and verify migrations apply cleanly on a fresh database via `npm run test:integration`
+- [x] 1.2 Extend `src/infrastructure/db/schema.ts` with Better Auth columns on `users` (`name`, `email`, `email_verified`, `image`, `display_username`, `updated_at`) and UUID-keyed `sessions`, `accounts`, and `verifications` tables, generate Drizzle SQL migration in `drizzle/`, and verify migrations apply cleanly on a fresh database via `npm run test:integration`
 
 ## 2. Better Auth Server Instance, Session Adapter, and API Route
 

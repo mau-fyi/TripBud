@@ -25,6 +25,9 @@ describe("database migrations", () => {
       expect(tableNames).toEqual(
         expect.arrayContaining([
           "users",
+          "sessions",
+          "accounts",
+          "verifications",
           "trips",
           "trip_participants",
           "events",

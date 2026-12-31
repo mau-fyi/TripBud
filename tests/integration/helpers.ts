@@ -21,6 +21,9 @@ export async function truncateAllTables(handle: DbHandle): Promise<void> {
       events,
       trip_participants,
       trips,
+      verifications,
+      accounts,
+      sessions,
       users
     RESTART IDENTITY CASCADE
   `);
