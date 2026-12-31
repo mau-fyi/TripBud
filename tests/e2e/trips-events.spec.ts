@@ -23,12 +23,20 @@ test.describe("trip and event full parity journey", () => {
     const startInput = page.locator("#text-input-start-date");
     const endInput = page.locator("#text-input-end-date");
 
-    // Verify no stale max="2025-12" and cross-date constraints work
+    // Verify no stale max="2025-12", end date disabled until start date picked, and stale end date auto-clears
     await expect(startInput).not.toHaveAttribute("max", "2025-12");
+    await expect(endInput).toBeDisabled();
     await startInput.fill("2027-08-15");
+    await expect(endInput).toBeEnabled();
     await expect(endInput).toHaveAttribute("min", "2027-08-15");
+    await endInput.fill("2027-08-18");
+    // Moving start date past end date clears stale end date and updates min
+    await startInput.fill("2027-08-20");
+    await expect(endInput).toHaveValue("");
+    await expect(endInput).toHaveAttribute("min", "2027-08-20");
+    // Reset to target trip dates for rest of flow
+    await startInput.fill("2027-08-15");
     await endInput.fill("2027-08-22");
-    await expect(startInput).toHaveAttribute("max", "2027-08-22");
 
     // Unknown participant renders inline error without leaving page
     await page.locator("#text-input-title").fill("Paris Adventure");

@@ -19,6 +19,13 @@ export function CreateTripForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  function handleStartDateChange(nextStartDate: string) {
+    setStartDate(nextStartDate);
+    if (!nextStartDate || (endDate && endDate < nextStartDate)) {
+      setEndDate("");
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
@@ -114,9 +121,8 @@ export function CreateTripForm() {
             type="date"
             required
             min={today}
-            max={endDate || undefined}
             value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
+            onChange={(e) => handleStartDateChange(e.target.value)}
             disabled={submitting}
             className="tb-input flex-1 py-1.5 text-base"
           />
@@ -131,8 +137,8 @@ export function CreateTripForm() {
             min={startDate || today}
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            disabled={submitting}
-            className="tb-input flex-1 py-1.5 text-base"
+            disabled={submitting || !startDate}
+            className="tb-input flex-1 py-1.5 text-base disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
       </div>
