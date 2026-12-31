@@ -18,8 +18,8 @@
 
 ## 4. Friends HTTP API Routes and Trip API Integration Tests
 
-- [ ] 4.1 Add Next.js Route Handlers under `src/app/api/friends/` (`route.ts` for `GET /api/friends?q=`, `invite-link/route.ts`, `invite-link/regenerate/route.ts`, `invite/[code]/route.ts`, `requests/route.ts`, `requests/[requestId]/approve/route.ts`, `requests/[requestId]/decline/route.ts`, `[friendUserId]/route.ts`, and `pending-invite/route.ts` to clear `tripbud_pending_invite` cookie) and verify `npm run typecheck` passes
-- [ ] 4.2 Add `tests/integration/friends-api.test.ts` verifying all `/api/friends/*` endpoints (auth guards, public preview without leaking email/user ID, link regeneration invalidation, request approval/decline authorization, friend search autofill filtering, and removal) and update `tests/integration/trips-api.test.ts` (establishing friendships in multi-participant fixtures and asserting identical HTTP 400 non-enumerating rejection for both non-friends and unknown usernames) via `npm run test:integration`
+- [x] 4.1 Add Next.js Route Handlers under `src/app/api/friends/` (`route.ts` for `GET /api/friends?q=`, `invite-link/route.ts`, `invite-link/regenerate/route.ts`, `invite/[code]/route.ts`, `requests/route.ts`, `requests/[requestId]/approve/route.ts`, `requests/[requestId]/decline/route.ts`, `[friendUserId]/route.ts`, and `pending-invite/route.ts` to clear `tripbud_pending_invite` cookie) and verify `npm run typecheck` passes
+- [x] 4.2 Add `tests/integration/friends-api.test.ts` verifying all `/api/friends/*` endpoints (auth guards, public preview without leaking email/user ID, link regeneration invalidation, request approval/decline authorization, friend search autofill filtering, and removal) and update `tests/integration/trips-api.test.ts` (establishing friendships in multi-participant fixtures and asserting identical HTTP 400 non-enumerating rejection for both non-friends and unknown usernames) via `npm run test:integration`
 
 ## 5. Invite Handoff, Friends Management UI, and Friend-Only Trip Autofill
 
