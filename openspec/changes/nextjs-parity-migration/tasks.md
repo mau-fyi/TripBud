@@ -39,7 +39,7 @@
 
 - [x] 7.1 Add portable multi-stage `next-tripbud/Dockerfile`, `next-tripbud/compose.yaml` (PostgreSQL 16 + web app), and update `next-tripbud/README.md` with local dev, Podman/Docker Compose, and test commands; verify `npm run build` produces standalone output
 - [x] 7.2 Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `npm ci`, `typecheck`, `lint`, `test:unit`, `db:migrate`, `test:integration` (against `postgres:16-alpine`), `build`, and Playwright `test:e2e` in `next-tripbud/`; validate YAML syntax and command parity
-- [ ] 7.3 Run full local verification gate inside `next-tripbud/` (`npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run build && npm run test:e2e`) and confirm every parity requirement across all 6 specs passes with zero regressions
+- [x] 7.3 Run full local verification gate inside `next-tripbud/` (`npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run build && npm run test:e2e`) and confirm every parity requirement across all 6 specs passes with zero regressions
 
 ## Workflow follow-up
 
