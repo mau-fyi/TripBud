@@ -9,7 +9,7 @@
 ## 2. Shared Contracts and Pure Domain Layer
 
 - [x] 2.1 Implement Zod contracts and wire DTOs in `next-tripbud/src/contracts/` (`auth.ts`, `trips.ts`, `events.ts`, `budget.ts`, `errors.ts`) covering username regex `^[a-zA-Z0-9_]{1,64}$`, `YYYY-MM-DD` calendar dates, finite non-negative budgets/costs, and consistent error envelopes; verify with Vitest unit tests covering valid and invalid boundary payloads
-- [ ] 2.2 Implement pure domain logic in `next-tripbud/src/domain/` (`errors.ts`, `validation.ts`, `budget.ts`, `date.ts`) including trip date ordering, event-within-trip date bounds, participant parsing/deduplication, deterministic date display formatting, and event-based expected contribution calculation (`0` for 0 events, split across trip participants when unassigned, split across event participants when assigned, `0` when excluded); verify 100% branch coverage via `npm run test:unit`
+- [x] 2.2 Implement pure domain logic in `next-tripbud/src/domain/` (`errors.ts`, `validation.ts`, `budget.ts`, `date.ts`) including trip date ordering, event-within-trip date bounds, participant parsing/deduplication, deterministic date display formatting, and event-based expected contribution calculation (`0` for 0 events, split across trip participants when unassigned, split across event participants when assigned, `0` when excluded); verify 100% branch coverage via `npm run test:unit`
 
 ## 3. Application Ports and Use-Cases
 
