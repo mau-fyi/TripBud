@@ -34,6 +34,7 @@ export default defineConfig({
           PGLITE_DATA_DIR: process.env.PGLITE_DATA_DIR ?? ".pglite-e2e",
           SESSION_SECRET:
             process.env.SESSION_SECRET ?? "e2e-test-session-secret-at-least-32-chars",
+          SESSION_COOKIE_SECURE: "false",
         },
       },
 });
