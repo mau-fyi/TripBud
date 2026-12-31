@@ -18,8 +18,8 @@
 ## 4. Client SDK, UI Pages, and End-to-End Parity Verification
 
 - [x] 4.1 Implement Better Auth React client (`src/infrastructure/auth/auth-client.ts` with `usernameClient()`), update `/signup`, `/login`, and `LogoutButton` for credential forms and Better Auth sign-out, and verify `npm run typecheck` and `npm run lint` pass
-- [ ] 4.2 Update `compose.yaml`, `.github/workflows/ci.yml`, and `README.md` for Better Auth environment variables (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`) and update Playwright E2E specs (`tests/e2e/`) to cover credential signup/login (username & email), weak/wrong password errors, post-logout session revocation, and full dashboard/trip/event parity
-- [ ] 4.3 Run full verification gate (`npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run build && npm run test:e2e && openspec validate --all --strict`) and confirm zero regressions
+- [x] 4.2 Update `compose.yaml`, `.github/workflows/ci.yml`, and `README.md` for Better Auth environment variables (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`) and update Playwright E2E specs (`tests/e2e/`) to cover credential signup/login (username & email), weak/wrong password errors, post-logout session revocation, and full dashboard/trip/event parity
+- [x] 4.3 Run full verification gate (`npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run build && npm run test:e2e && openspec validate --all --strict`) and confirm zero regressions
 
 ## Workflow follow-up
 

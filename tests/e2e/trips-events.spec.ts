@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-function uniqueUser(prefix: string): string {
-  return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-}
+import { registerUserViaApi, signUpViaUi, uniqueUser } from "./helpers";
 
 test.describe("trip and event full parity journey", () => {
   test("creates trip -> redirects to create event -> creates event -> renders trip dashboard & budget", async ({
@@ -16,15 +13,8 @@ test.describe("trip and event full parity journey", () => {
     const bob = uniqueUser("bob");
     const alice = uniqueUser("alice");
 
-    expect(
-      (await request.post("/api/auth/signup", { data: { username: bob } }))
-        .status(),
-    ).toBe(201);
-
-    await page.goto("/signup");
-    await page.locator("#signup-username").fill(alice);
-    await page.locator("#signup-username").press("Enter");
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await registerUserViaApi(request, bob);
+    await signUpViaUi(page, alice);
 
     // Navigate to Create Trip
     await page.getByRole("link", { name: "Create a Trip" }).click();
@@ -49,7 +39,7 @@ test.describe("trip and event full parity journey", () => {
     await expect(page).toHaveURL(/\/trip\/create$/);
 
     // Valid participant creates trip and redirects straight to Create Event
-    await page.locator("#text-input-participants").fill(bob);
+    await page.locator("#text-input-participants").fill(bob.username);
     await page.locator("#submit-btn").click();
     await expect(page).toHaveURL(/\/trip\/[^/]+\/event\/create$/);
 
@@ -76,13 +66,13 @@ test.describe("trip and event full parity journey", () => {
     await page.locator("#submit-btn").click();
     await expect(page).toHaveURL(/\/trip\/[^/]+$/);
 
-    // Verify Trip Info & Event card rendering (no timezone date shift or crash)
+    // Verify Trip Info & Event card rendering
     await expect(page.locator("#destination")).toHaveText("Paris Adventure");
     await expect(page.locator("#totalBudget")).toHaveText("2000");
     await expect(page.locator("#startDate")).toHaveText("Sun Aug 15 2027");
     await expect(page.locator("#endDate")).toHaveText("Sun Aug 22 2027");
-    await expect(page.locator("#participants")).toContainText(alice);
-    await expect(page.locator("#participants")).toContainText(bob);
+    await expect(page.locator("#participants")).toContainText(alice.username);
+    await expect(page.locator("#participants")).toContainText(bob.username);
 
     await expect(page.locator("#events-div")).toContainText("Eiffel Tower");
     await expect(page.locator("#events-div")).toContainText(

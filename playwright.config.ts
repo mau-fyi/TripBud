@@ -32,9 +32,13 @@ export default defineConfig({
           PORT: String(port),
           DB_DRIVER: process.env.DATABASE_URL ? "pg" : "pglite",
           PGLITE_DATA_DIR: process.env.PGLITE_DATA_DIR ?? ".pglite-e2e",
-          SESSION_SECRET:
-            process.env.SESSION_SECRET ?? "e2e-test-session-secret-at-least-32-chars",
+          BETTER_AUTH_SECRET:
+            process.env.BETTER_AUTH_SECRET ??
+            process.env.SESSION_SECRET ??
+            "e2e-test-session-secret-at-least-32-chars",
+          BETTER_AUTH_URL: baseURL,
           SESSION_COOKIE_SECURE: "false",
+          AUTH_RATE_LIMIT_MAX: process.env.AUTH_RATE_LIMIT_MAX ?? "100",
         },
       },
 });
