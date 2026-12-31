@@ -8,6 +8,7 @@ const alias = {
 export default defineConfig({
   resolve: { alias },
   test: {
+    fileParallelism: false,
     projects: [
       {
         resolve: { alias },
@@ -23,11 +24,6 @@ export default defineConfig({
           name: "integration",
           environment: "node",
           include: ["tests/integration/**/*.test.ts"],
-          poolOptions: {
-            forks: {
-              singleFork: true,
-            },
-          },
         },
       },
     ],
