@@ -2,27 +2,29 @@
 
 ## Why
 
-To preserve strict 1:1 parity during the initial `nextjs-parity-migration`, TripBud retains the legacy username-only sign-in model (anyone knowing a username can sign in without a password). Before exposing TripBud to real multi-user production traffic, authentication must be upgraded to verify user identity securely while staying completely vendor-neutral and preserving the clean architecture established in the migration.
+During the initial `nextjs-parity-migration`, TripBud retained the legacy username-only sign-in model (anyone knowing a username could sign in without a password) for strict 1:1 parity. Before exposing TripBud to real multi-user traffic, authentication must be upgraded to verify credentials securely with revocable database-backed sessions while staying completely vendor-neutral and preserving TripBud's clean architecture.
 
 ## What Changes
 
-- **BREAKING**: Replace username-only sign-in and sign-up with password-based credentials (and optional self-hosted OAuth providers) using a vendor-neutral authentication mechanism (e.g., Argon2id/scrypt password hashing + database-backed revocable sessions, or self-hosted Better Auth / Auth.js) behind the existing `AuthSessionPort` interface.
-- Extend the `users` persistence schema with credential/identity fields (e.g., `password_hash`, optional `email`, `auth_provider` / `oauth_accounts`, and revocable `sessions` table) without changing trip, event, or budget domain logic.
-- Update `/login` and `/signup` UI flows to collect and validate credentials securely, add password strength and login rate-limiting/lockout safeguards, and provide session revocation on logout.
-- Preserve username-based participant lookup for trip/event invitations so trip, event, and budget capabilities remain unchanged.
+- **BREAKING**: Replace custom username-only JWT cookie authentication and `/api/auth/{signup,login,logout,me}` routes with self-hosted **Better Auth** (`better-auth`) using its Drizzle PostgreSQL adapter (`pg` / `PGlite`), `emailAndPassword` authentication, `username` plugin, built-in rate limiting, and catch-all Next.js handler at `/api/auth/[...all]`.
+- Extend the Drizzle PostgreSQL schema with Better Auth tables (`sessions`, `accounts`, `verifications`) and required `users` columns (`name`, `email`, `email_verified`, `image`, `display_username`, `updated_at`) while keeping `users.id` as a native PostgreSQL `uuid` so existing trip and event foreign keys remain intact and the schema is OAuth-ready for future social providers.
+- Replace `CookieAuthSessionAdapter` with a `BetterAuthSessionAdapter` implementing the existing `AuthSessionPort` interface so trip, event, and budget domain logic and APIs remain untouched.
+- **BREAKING**: Update `/signup` to collect `username`, `email`, and `password` (12–128 chars), and update `/login` to accept `username` or `email` plus `password` with generic invalid-credentials messaging, wired via Better Auth's client SDK (`better-auth/react` + `usernameClient()`).
+- Remove unused `jose` dependency and obsolete manual auth routes/adapters.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `credential-auth`: Secure password and optional OAuth credential verification, password hashing, revocable server-side session storage, and hardened `/login` and `/signup` flows implementing the `AuthSessionPort` contract.
+<!-- None: upgrades existing user-auth and web-ui-parity capabilities. -->
 
 ### Modified Capabilities
 
-<!-- Note: Once `nextjs-parity-migration` is archived and `user-auth` exists in `openspec/specs/`, this change will supersede/modify `user-auth` requirements to require credential verification instead of username-only sign-in. -->
+- `user-auth`: Replaces username-only registration/sign-in and stateless JWT cookies with Better Auth email/username + password authentication, revocable database-backed sessions, and built-in login brute-force rate limiting while preserving `AuthSessionPort` and unique username lookup.
+- `web-ui-parity`: Updates `/signup` and `/login` forms to collect credentials (`username` + `email` + `password` on sign-up; `username` or `email` + `password` on sign-in) with generic authentication error feedback.
 
 ## Impact
 
-- **Affected layer**: Localized primarily to `src/infrastructure/auth/`, `src/infrastructure/db/schema.ts` (additive migrations), `src/contracts/auth.ts`, `src/application/use-cases/` (auth use-cases only), and `src/app/(login|signup|api/auth)/`.
-- **Unchanged boundaries**: `domain/budget.ts`, `trip-management`, `event-management`, `budget-calculation`, and all trip/event UI routes continue consuming `AuthSessionPort.getCurrentSession()` with zero changes.
-- **Sequencing**: Blocked on completion and archival of `nextjs-parity-migration`.
+- **Affected layer**: `src/infrastructure/auth/`, `src/infrastructure/db/schema.ts`, `drizzle/` migrations, `src/infrastructure/config/env.ts`, `src/contracts/auth.ts`, `src/app/api/auth/[...all]/route.ts`, `src/app/_components/`, `src/app/login/`, `src/app/signup/`, and auth/E2E test suites.
+- **Unchanged boundaries**: `src/domain/budget.ts`, `trip-management`, `event-management`, `budget-calculation`, and all trip/event pages and API routes continue consuming `AuthSessionPort.getCurrentSession()` without behavioral changes.
+- **Dependencies**: Add `better-auth`; remove `jose`.
