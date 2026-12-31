@@ -1,0 +1,9 @@
+node_modules
+.next
+.pglite*
+playwright-report
+test-results
+coverage
+.env
+.env.*
+!.env.example
