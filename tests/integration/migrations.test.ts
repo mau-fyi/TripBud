@@ -32,6 +32,9 @@ describe("database migrations", () => {
           "trip_participants",
           "events",
           "event_participants",
+          "friend_invites",
+          "friend_requests",
+          "friendships",
         ]),
       );
     } finally {

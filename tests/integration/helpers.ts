@@ -16,6 +16,9 @@ export async function createTestDbHandle(): Promise<DbHandle> {
 export async function truncateAllTables(handle: DbHandle): Promise<void> {
   await handle.db.execute(sql`
     TRUNCATE TABLE
+      friendships,
+      friend_requests,
+      friend_invites,
       event_participants,
       events,
       trip_participants,

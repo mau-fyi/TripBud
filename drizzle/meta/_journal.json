@@ -15,6 +15,13 @@
       "when": 1798702158403,
       "tag": "0001_broad_energizer",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798705965372,
+      "tag": "0002_lush_lady_vermin",
+      "breakpoints": true
     }
   ]
 }

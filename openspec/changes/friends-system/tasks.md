@@ -8,8 +8,8 @@
 
 ## 2. Database Schema, Migration, and Drizzle Friend Repository
 
-- [ ] 2.1 Add `friend_invites`, `friend_requests`, and `friendships` (with `CHECK (user_a_id < user_b_id)` and cascade FKs to `users.id`) to `src/infrastructure/db/schema.ts`, generate the Drizzle SQL migration (`drizzle/0002_*.sql`), and verify `drizzle-kit` generation and PGlite schema migration succeed cleanly
-- [ ] 2.2 Implement `DrizzleFriendRepository` in `src/infrastructure/repositories/friend-repository.ts` (re-exported from `src/infrastructure/repositories/index.ts`) and wire it into `src/infrastructure/container.ts`, adding `tests/integration/friend-repository.test.ts` against PGlite to verify invite creation/regeneration invalidation, request lifecycle, canonical friendship uniqueness, case-insensitive search filtering, and symmetric deletion via `npm run test:integration`
+- [x] 2.1 Add `friend_invites`, `friend_requests`, and `friendships` (with `CHECK (user_a_id < user_b_id)` and cascade FKs to `users.id`) to `src/infrastructure/db/schema.ts`, generate the Drizzle SQL migration (`drizzle/0002_*.sql`), and verify `drizzle-kit` generation and PGlite schema migration succeed cleanly
+- [x] 2.2 Implement `DrizzleFriendRepository` in `src/infrastructure/repositories/friend-repository.ts` (re-exported from `src/infrastructure/repositories/index.ts`) and wire it into `src/infrastructure/container.ts`, adding `tests/integration/friend-repository.test.ts` against PGlite to verify invite creation/regeneration invalidation, request lifecycle, canonical friendship uniqueness, case-insensitive search filtering, and symmetric deletion via `npm run test:integration`
 
 ## 3. Application Use-Cases and Privacy-Preserving Trip Enforcement
 

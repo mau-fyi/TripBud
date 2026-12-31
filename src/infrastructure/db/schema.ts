@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   date,
   doublePrecision,
   index,
@@ -7,6 +9,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -156,5 +159,73 @@ export const eventParticipants = pgTable(
   (table) => [
     primaryKey({ columns: [table.eventId, table.userId] }),
     index("event_participants_user_idx").on(table.userId),
+  ],
+);
+
+export const friendInvites = pgTable("friend_invites", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  code: varchar("code", { length: 64 }).notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const friendRequests = pgTable(
+  "friend_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    requesterId: uuid("requester_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    recipientId: uuid("recipient_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("friend_requests_requester_idx").on(table.requesterId),
+    index("friend_requests_recipient_idx").on(table.recipientId),
+    uniqueIndex("friend_requests_pending_pair_uidx")
+      .on(table.requesterId, table.recipientId)
+      .where(sql`${table.status} = 'pending'`),
+    check(
+      "friend_requests_no_self",
+      sql`${table.requesterId} <> ${table.recipientId}`,
+    ),
+  ],
+);
+
+export const friendships = pgTable(
+  "friendships",
+  {
+    userAId: uuid("user_a_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    userBId: uuid("user_b_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userAId, table.userBId] }),
+    index("friendships_user_a_idx").on(table.userAId),
+    index("friendships_user_b_idx").on(table.userBId),
+    check(
+      "friendships_canonical_order",
+      sql`${table.userAId} < ${table.userBId}`,
+    ),
   ],
 );
