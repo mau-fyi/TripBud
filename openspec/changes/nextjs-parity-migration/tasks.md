@@ -19,7 +19,7 @@
 
 ## 4. Infrastructure: Drizzle PostgreSQL/PGlite Persistence and Signed Session Adapter
 
-- [ ] 4.1 Implement Drizzle schema (`next-tripbud/src/infrastructure/db/schema.ts`) for `users`, `trips`, `trip_participants`, `events`, and `event_participants`, generate initial SQL migrations into `next-tripbud/drizzle/`, implement dual client (`node-postgres` / `PGlite`) and migration runner (`src/infrastructure/db/client.ts`, `migrate.ts`), and verify migrations apply cleanly on a fresh PGlite instance
+- [x] 4.1 Implement Drizzle schema (`next-tripbud/src/infrastructure/db/schema.ts`) for `users`, `trips`, `trip_participants`, `events`, and `event_participants`, generate initial SQL migrations into `next-tripbud/drizzle/`, implement dual client (`node-postgres` / `PGlite`) and migration runner (`src/infrastructure/db/client.ts`, `migrate.ts`), and verify migrations apply cleanly on a fresh PGlite instance
 - [ ] 4.2 Implement Drizzle repositories (`src/infrastructure/repositories/`) and signed `httpOnly` cookie `AuthSessionPort` adapter (`src/infrastructure/auth/cookie-session.ts`) plus composition root (`src/infrastructure/container.ts`); verify repository CRUD, uniqueness constraints, foreign keys, participant scoping, and session sign/verify/tamper rejection via `npm run test:integration`
 
 ## 5. Next.js API Route Handlers
