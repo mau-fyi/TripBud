@@ -133,7 +133,9 @@ export async function addEventParticipantsUseCase(
     );
   }
 
-  const existingUsernames = new Set(event.participants.map((p) => p.username));
+  const existingUsernames = new Set(
+    event.participants.map((p) => p.username.toLowerCase()),
+  );
   const candidateValid: string[] = [];
   const failedToAdd: string[] = [];
   const seenCandidates = new Set<string>();
@@ -148,22 +150,25 @@ export async function addEventParticipantsUseCase(
     }
 
     const cleanUsername = check.data;
-    if (existingUsernames.has(cleanUsername) || seenCandidates.has(cleanUsername)) {
+    const normalized = cleanUsername.toLowerCase();
+    if (existingUsernames.has(normalized) || seenCandidates.has(normalized)) {
       failedToAdd.push(`User ${cleanUsername} already in list`);
       continue;
     }
 
-    seenCandidates.add(cleanUsername);
+    seenCandidates.add(normalized);
     candidateValid.push(cleanUsername);
   }
 
   const idsToAdd: string[] = [];
   if (candidateValid.length > 0) {
     const foundUsers = await deps.userRepo.findManyByUsernames(candidateValid);
-    const byUsername = new Map(foundUsers.map((u) => [u.username, u]));
+    const byUsername = new Map(
+      foundUsers.map((u) => [u.username.toLowerCase(), u]),
+    );
 
     for (const username of candidateValid) {
-      const user = byUsername.get(username);
+      const user = byUsername.get(username.toLowerCase());
       if (!user) {
         failedToAdd.push(`User ${username} not found`);
         continue;

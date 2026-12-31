@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, migration]
+    branches: [main, migration, "feat/**"]
   pull_request:
-    branches: [main, migration]
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -34,7 +34,8 @@ jobs:
     env:
       DB_DRIVER: pg
       DATABASE_URL: postgresql://tripbud:tripbud@127.0.0.1:5432/tripbud
-      SESSION_SECRET: ci-test-session-secret-minimum-32-characters
+      BETTER_AUTH_SECRET: ci-test-better-auth-secret-minimum-32-characters
+      BETTER_AUTH_URL: http://127.0.0.1:3100
       SESSION_COOKIE_SECURE: "false"
 
     steps:

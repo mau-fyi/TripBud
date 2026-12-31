@@ -36,8 +36,9 @@ export class InMemoryUserRepository implements UserRepository {
   }
 
   async findByUsername(username: string): Promise<UserRecord | null> {
+    const target = username.trim().toLowerCase();
     for (const user of this.users.values()) {
-      if (user.username === username) {
+      if (user.username.toLowerCase() === target) {
         return user;
       }
     }
@@ -45,8 +46,10 @@ export class InMemoryUserRepository implements UserRepository {
   }
 
   async findManyByUsernames(usernames: string[]): Promise<UserRecord[]> {
-    const wanted = new Set(usernames);
-    return Array.from(this.users.values()).filter((u) => wanted.has(u.username));
+    const wanted = new Set(usernames.map((u) => u.trim().toLowerCase()));
+    return Array.from(this.users.values()).filter((u) =>
+      wanted.has(u.username.toLowerCase()),
+    );
   }
 
   async create(username: string): Promise<UserRecord> {

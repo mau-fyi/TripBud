@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-function uniqueUser(prefix: string): string {
-  return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-}
+import { registerUserViaApi, signUpViaUi, uniqueUser } from "./helpers";
 
 test.describe("dashboard parity", () => {
   test("shows initial prompt, highlights selected trip with Go To Trip, displays event-based budget, and logs out", async ({
@@ -12,17 +9,8 @@ test.describe("dashboard parity", () => {
     const bob = uniqueUser("bob");
     const alice = uniqueUser("alice");
 
-    // Register bob first via standalone API request context
-    const bobSignup = await request.post("/api/auth/signup", {
-      data: { username: bob },
-    });
-    expect(bobSignup.status()).toBe(201);
-
-    // Sign up alice via UI so page has alice's HttpOnly cookie
-    await page.goto("/signup");
-    await page.locator("#signup-username").fill(alice);
-    await page.locator("#signup-username").press("Enter");
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await registerUserViaApi(request, bob);
+    await signUpViaUi(page, alice);
 
     // Initial state before selecting a trip
     await expect(page.getByText("Select a trip to begin!")).toBeVisible();
@@ -34,7 +22,7 @@ test.describe("dashboard parity", () => {
         startDate: "2027-08-15",
         endDate: "2027-08-22",
         totalBudget: 2000,
-        participants: [bob],
+        participants: [bob.username],
       },
     });
     expect(createTripRes.status()).toBe(201);
@@ -82,11 +70,11 @@ test.describe("dashboard parity", () => {
     const e2 = (await e2Res.json()) as { id: string };
 
     const assign = await page.request.post(`/api/events/${e2.id}/participants`, {
-      data: { usernames: [alice] },
+      data: { usernames: [alice.username] },
     });
     expect(assign.status()).toBe(200);
 
-    // Re-click card to refresh budget -> verifies event-based math ($140, NOT $2000/2=$1000)
+    // Re-click card to refresh budget -> verifies event-based math ($140)
     await card.click();
     await expect(page.getByTestId("budget-contribution")).toHaveText("$ 140");
 

@@ -1,24 +1,25 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ConflictError } from "@/domain/errors";
-import {
-  SESSION_COOKIE_NAME,
-  signSessionToken,
-  verifySessionToken,
-} from "@/infrastructure/auth/cookie-session";
+import { getBetterAuthForDb } from "@/infrastructure/auth/better-auth";
+import { BetterAuthSessionAdapter } from "@/infrastructure/auth/better-auth-session";
 import { createAppContainer } from "@/infrastructure/container";
-import type { DbHandle } from "@/infrastructure/db/client";
 import {
-  createTestCookieSession,
+  resetGlobalDbForTests,
+  setGlobalDbHandleForTests,
+  type DbHandle,
+} from "@/infrastructure/db/client";
+import {
   createTestDbHandle,
-  MemoryCookieStore,
+  signupViaBetterAuth,
   truncateAllTables,
 } from "./helpers";
 
-describe("Drizzle repositories integration", () => {
+describe("Drizzle repositories and BetterAuthSessionAdapter integration", () => {
   let handle: DbHandle;
 
   beforeAll(async () => {
     handle = await createTestDbHandle();
+    setGlobalDbHandleForTests(handle);
   });
 
   beforeEach(async () => {
@@ -26,32 +27,40 @@ describe("Drizzle repositories integration", () => {
   });
 
   afterAll(async () => {
-    await handle.close();
+    await resetGlobalDbForTests();
   });
 
-  it("persists users, enforces unique usernames, and safely handles invalid UUIDs", async () => {
-    const { session } = createTestCookieSession();
+  it("persists users with case-insensitive lookup, displayUsername preservation, and uniqueness", async () => {
+    const auth = getBetterAuthForDb(handle.db);
+    const session = new BetterAuthSessionAdapter(auth, new Headers());
     const { userRepo } = createAppContainer(handle.db, session);
 
-    const alice = await userRepo.create("alice");
+    const alice = await userRepo.create("Alice_Dev");
     const bob = await userRepo.create("bob");
 
+    expect(alice.username).toBe("Alice_Dev");
     expect(await userRepo.findById(alice.id)).toEqual(alice);
-    expect(await userRepo.findByUsername("alice")).toEqual(alice);
+    expect(await userRepo.findByUsername("alice_dev")).toEqual(alice);
     expect(await userRepo.findById("not-a-uuid")).toBeNull();
-    expect(await userRepo.findManyByUsernames(["alice", "bob", "ghost"])).toHaveLength(2);
+    expect(
+      await userRepo.findManyByUsernames(["ALICE_DEV", "bob", "ghost"]),
+    ).toHaveLength(2);
 
-    await expect(userRepo.create("alice")).rejects.toThrow(ConflictError);
+    await expect(userRepo.create("alice_dev")).rejects.toThrow(ConflictError);
     expect(bob.username).toBe("bob");
   });
 
   it("persists trips with participant scoping and ordered event queries", async () => {
-    const { session } = createTestCookieSession();
-    const { userRepo, tripRepo, eventRepo } = createAppContainer(handle.db, session);
+    const auth = getBetterAuthForDb(handle.db);
+    const session = new BetterAuthSessionAdapter(auth, new Headers());
+    const { userRepo, tripRepo, eventRepo } = createAppContainer(
+      handle.db,
+      session,
+    );
 
-    const alice = await userRepo.create("alice");
-    const bob = await userRepo.create("bob");
-    const carol = await userRepo.create("carol");
+    const alice = await userRepo.create("Alice");
+    const bob = await userRepo.create("Bob");
+    const carol = await userRepo.create("Carol");
 
     const trip = await tripRepo.create({
       title: "Tokyo Exploration",
@@ -62,7 +71,7 @@ describe("Drizzle repositories integration", () => {
       participantIds: [alice.id, bob.id, alice.id],
     });
 
-    expect(trip.participants.map((p) => p.username)).toEqual(["alice", "bob"]);
+    expect(trip.participants.map((p) => p.username)).toEqual(["Alice", "Bob"]);
     expect(await tripRepo.findById("not-a-uuid")).toBeNull();
     expect(await tripRepo.findByParticipantId(alice.id)).toHaveLength(1);
     expect(await tripRepo.findByParticipantId(bob.id)).toHaveLength(1);
@@ -88,51 +97,29 @@ describe("Drizzle repositories integration", () => {
     expect(await eventRepo.findById("bad-uuid")).toBeNull();
 
     const updated = await eventRepo.addParticipants(e2.id, [alice.id, bob.id]);
-    expect(updated.participants.map((p) => p.username)).toEqual(["alice", "bob"]);
+    expect(updated.participants.map((p) => p.username)).toEqual(["Alice", "Bob"]);
 
-    // Adding an already-present participant must be idempotent
     const repeat = await eventRepo.addParticipants(e2.id, [alice.id]);
-    expect(repeat.participants.map((p) => p.username)).toEqual(["alice", "bob"]);
+    expect(repeat.participants.map((p) => p.username)).toEqual(["Alice", "Bob"]);
   });
-});
 
-describe("signed HttpOnly cookie session adapter", () => {
-  it("signs, verifies, rejects tampered tokens/wrong secrets, and clears cookie", async () => {
-    const secret = "super-secret-signing-key-with-at-least-32-chars";
-    const store = new MemoryCookieStore();
-    const { session } = createTestCookieSession(store, secret, true);
+  it("resolves active Better Auth sessions and revokes them on clearSession", async () => {
+    const { response, cookie, user } = await signupViaBetterAuth("Alice_One", {
+      ip: "10.0.0.10",
+    });
+    expect(response.status).toBe(200);
+    expect(user?.id).toBeTruthy();
 
-    await session.createSession({ id: "user-123", username: "alice" });
-    const rawCookie = store.get(SESSION_COOKIE_NAME);
-    expect(rawCookie).toBeTruthy();
+    const auth = getBetterAuthForDb(handle.db);
+    const headers = new Headers({ cookie });
+    const adapter = new BetterAuthSessionAdapter(auth, headers);
 
-    const cookieOpts = store.lastOptions.get(SESSION_COOKIE_NAME);
-    expect(cookieOpts).toMatchObject({
-      httpOnly: true,
-      sameSite: "lax",
-      secure: true,
-      path: "/",
+    expect(await adapter.getCurrentSession()).toEqual({
+      id: user!.id,
+      username: "Alice_One",
     });
 
-    expect(await session.getCurrentSession()).toEqual({
-      id: "user-123",
-      username: "alice",
-    });
-
-    // Tampered token rejected
-    store.values.set(SESSION_COOKIE_NAME, `${rawCookie}tampered`);
-    expect(await session.getCurrentSession()).toBeNull();
-
-    // Token signed with different secret rejected
-    const wrongSecretToken = await signSessionToken(
-      { id: "user-123", username: "alice" },
-      "another-different-secret-at-least-32-characters",
-    );
-    expect(await verifySessionToken(wrongSecretToken, secret)).toBeNull();
-
-    // Clearing removes value and sets maxAge 0
-    await session.clearSession();
-    expect(store.get(SESSION_COOKIE_NAME)).toBeUndefined();
-    expect(store.lastOptions.get(SESSION_COOKIE_NAME)?.maxAge).toBe(0);
+    await adapter.clearSession();
+    expect(await adapter.getCurrentSession()).toBeNull();
   });
 });

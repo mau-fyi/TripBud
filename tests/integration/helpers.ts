@@ -1,11 +1,10 @@
 import { sql } from "drizzle-orm";
+import { POST as betterAuthPost } from "@/app/api/auth/[...all]/route";
 import { parseEnv } from "@/infrastructure/config/env";
 import { createDbHandle, type DbHandle } from "@/infrastructure/db/client";
-import {
-  CookieAuthSessionAdapter,
-  type CookieStoreAdapter,
-  type SessionCookieOptions,
-} from "@/infrastructure/auth/cookie-session";
+
+export const TEST_PASSWORD = "StrongPassword123!";
+export const TEST_ORIGIN = "http://localhost:3000";
 
 export async function createTestDbHandle(): Promise<DbHandle> {
   const handle = createDbHandle(parseEnv());
@@ -21,40 +20,58 @@ export async function truncateAllTables(handle: DbHandle): Promise<void> {
       events,
       trip_participants,
       trips,
+      verifications,
+      accounts,
+      sessions,
       users
     RESTART IDENTITY CASCADE
   `);
 }
 
-export class MemoryCookieStore implements CookieStoreAdapter {
-  public readonly values = new Map<string, string>();
-  public readonly lastOptions = new Map<string, SessionCookieOptions>();
-
-  get(name: string): string | undefined {
-    return this.values.get(name);
-  }
-
-  set(name: string, value: string, options: SessionCookieOptions): void {
-    this.values.set(name, value);
-    this.lastOptions.set(name, options);
-  }
-
-  delete(name: string, options: SessionCookieOptions): void {
-    this.values.delete(name);
-    this.lastOptions.set(name, options);
-  }
+export function extractCookieHeader(response: Response): string {
+  const setCookies = response.headers.getSetCookie();
+  return setCookies
+    .map((entry) => entry.split(";")[0]!)
+    .filter((pair) => pair.includes("="))
+    .join("; ");
 }
 
-export function createTestCookieSession(
-  store: MemoryCookieStore = new MemoryCookieStore(),
-  secret = "test-session-secret-minimum-32-characters-long",
-  secure = false,
-) {
-  return {
-    store,
-    session: new CookieAuthSessionAdapter(store, {
-      sessionSecret: secret,
-      sessionCookieSecure: secure,
+export async function signupViaBetterAuth(
+  username: string,
+  options?: { email?: string; password?: string; ip?: string },
+): Promise<{
+  response: Response;
+  cookie: string;
+  user?: { id: string; username?: string; email?: string };
+}> {
+  const email = options?.email ?? `${username.toLowerCase()}@example.com`;
+  const password = options?.password ?? TEST_PASSWORD;
+
+  const response = await betterAuthPost(
+    new Request(`${TEST_ORIGIN}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: TEST_ORIGIN,
+        ...(options?.ip ? { "x-forwarded-for": options.ip } : {}),
+      },
+      body: JSON.stringify({
+        name: username,
+        username,
+        email,
+        password,
+      }),
     }),
-  };
+  );
+
+  const cookie = extractCookieHeader(response);
+  let user: { id: string; username?: string; email?: string } | undefined;
+  if (response.ok) {
+    const body = (await response.clone().json()) as {
+      user?: { id: string; username?: string; email?: string };
+    };
+    user = body.user;
+  }
+
+  return { response, cookie, user };
 }

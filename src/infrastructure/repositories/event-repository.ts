@@ -54,10 +54,11 @@ export class DrizzleEventRepository implements EventRepository {
       return null;
     }
 
-    const participants = await this.db
+    const participantRows = await this.db
       .select({
         id: users.id,
         username: users.username,
+        displayUsername: users.displayUsername,
       })
       .from(eventParticipants)
       .innerJoin(users, eq(eventParticipants.userId, users.id))
@@ -71,7 +72,10 @@ export class DrizzleEventRepository implements EventRepository {
       location: eventRow.location,
       date: eventRow.eventDate,
       estimatedCost: Number(eventRow.estimatedCost),
-      participants,
+      participants: participantRows.map((row) => ({
+        id: row.id,
+        username: row.displayUsername ?? row.username,
+      })),
     };
   }
 
@@ -96,6 +100,7 @@ export class DrizzleEventRepository implements EventRepository {
         eventId: eventParticipants.eventId,
         id: users.id,
         username: users.username,
+        displayUsername: users.displayUsername,
       })
       .from(eventParticipants)
       .innerJoin(users, eq(eventParticipants.userId, users.id))
@@ -105,7 +110,7 @@ export class DrizzleEventRepository implements EventRepository {
     const participantsByEvent = new Map<string, UserRecord[]>();
     for (const row of participantRows) {
       const list = participantsByEvent.get(row.eventId) ?? [];
-      list.push({ id: row.id, username: row.username });
+      list.push({ id: row.id, username: row.displayUsername ?? row.username });
       participantsByEvent.set(row.eventId, list);
     }
 

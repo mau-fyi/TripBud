@@ -1,28 +1,22 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { POST as signupPost } from "@/app/api/auth/signup/route";
 import { GET as tripGet } from "@/app/api/trips/[tripId]/route";
 import { GET as tripsGet, POST as tripsPost } from "@/app/api/trips/route";
-import { SESSION_COOKIE_NAME } from "@/infrastructure/auth/cookie-session";
 import {
   resetGlobalDbForTests,
   setGlobalDbHandleForTests,
   type DbHandle,
 } from "@/infrastructure/db/client";
-import { createTestDbHandle, truncateAllTables } from "./helpers";
+import {
+  createTestDbHandle,
+  signupViaBetterAuth,
+  truncateAllTables,
+} from "./helpers";
 
 async function signupAndGetCookie(username: string): Promise<string> {
-  const res = await signupPost(
-    new Request("http://localhost/api/auth/signup", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ username }),
-    }),
-  );
-  expect(res.status).toBe(201);
-  const cookie = res.headers
-    .getSetCookie()
-    .find((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`));
-  return cookie!.split(";")[0]!;
+  const { response, cookie } = await signupViaBetterAuth(username);
+  expect(response.status).toBe(200);
+  expect(cookie).toBeTruthy();
+  return cookie;
 }
 
 describe("trips API routes integration", () => {
@@ -70,7 +64,6 @@ describe("trips API routes integration", () => {
     const bobCookie = await signupAndGetCookie("bob");
     const carolCookie = await signupAndGetCookie("carol");
 
-    // Empty initial list
     const initial = await tripsGet(
       new Request("http://localhost/api/trips", {
         headers: { cookie: aliceCookie },
@@ -79,7 +72,6 @@ describe("trips API routes integration", () => {
     expect(initial.status).toBe(200);
     expect(await initial.json()).toEqual([]);
 
-    // Unknown participant rejected
     const badParticipant = await tripsPost(
       new Request("http://localhost/api/trips", {
         method: "POST",
@@ -95,7 +87,6 @@ describe("trips API routes integration", () => {
     );
     expect(badParticipant.status).toBe(404);
 
-    // Solo trip creation (blank participants)
     const soloRes = await tripsPost(
       new Request("http://localhost/api/trips", {
         method: "POST",
@@ -113,7 +104,6 @@ describe("trips API routes integration", () => {
     const soloTrip = await soloRes.json();
     expect(soloTrip.participants).toHaveLength(1);
 
-    // Group trip creation
     const groupRes = await tripsPost(
       new Request("http://localhost/api/trips", {
         method: "POST",
@@ -129,12 +119,10 @@ describe("trips API routes integration", () => {
     );
     expect(groupRes.status).toBe(201);
     const groupTrip = await groupRes.json();
-    expect(groupTrip.participants.map((p: { username: string }) => p.username)).toEqual([
-      "alice",
-      "bob",
-    ]);
+    expect(
+      groupTrip.participants.map((p: { username: string }) => p.username),
+    ).toEqual(["alice", "bob"]);
 
-    // Participant can fetch trip by ID; non-participant gets 403; unknown gets 404
     const bobView = await tripGet(
       new Request(`http://localhost/api/trips/${groupTrip.id}`, {
         headers: { cookie: bobCookie },
@@ -152,9 +140,12 @@ describe("trips API routes integration", () => {
     expect(carolDenied.status).toBe(403);
 
     const notFound = await tripGet(
-      new Request("http://localhost/api/trips/00000000-0000-0000-0000-000000000000", {
-        headers: { cookie: aliceCookie },
-      }),
+      new Request(
+        "http://localhost/api/trips/00000000-0000-0000-0000-000000000000",
+        {
+          headers: { cookie: aliceCookie },
+        },
+      ),
       {
         params: Promise.resolve({
           tripId: "00000000-0000-0000-0000-000000000000",

@@ -1,61 +1,10 @@
-import {
-  loginRequestSchema,
-  signupRequestSchema,
-  type AuthResponse,
-  type UserDto,
-} from "@/contracts/auth";
+import type { AuthResponse, UserDto } from "@/contracts/auth";
 import type { AuthSessionPort, UserRepository } from "@/application/ports";
-import {
-  ConflictError,
-  NotFoundError,
-  UnauthorizedError,
-  ValidationError,
-} from "@/domain/errors";
+import { UnauthorizedError } from "@/domain/errors";
 
 export interface AuthUseCaseDeps {
   userRepo: UserRepository;
   authSession: AuthSessionPort;
-}
-
-export async function signupUseCase(
-  deps: AuthUseCaseDeps,
-  rawInput: unknown,
-): Promise<AuthResponse> {
-  const parsed = signupRequestSchema.safeParse(rawInput);
-  if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? "Invalid username.";
-    throw new ValidationError(message, { username: [message] });
-  }
-
-  const existing = await deps.userRepo.findByUsername(parsed.data.username);
-  if (existing) {
-    throw new ConflictError("Username is already taken.");
-  }
-
-  const user = await deps.userRepo.create(parsed.data.username);
-  await deps.authSession.createSession(user);
-
-  return { user };
-}
-
-export async function loginUseCase(
-  deps: AuthUseCaseDeps,
-  rawInput: unknown,
-): Promise<AuthResponse> {
-  const parsed = loginRequestSchema.safeParse(rawInput);
-  if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? "Invalid username.";
-    throw new ValidationError(message, { username: [message] });
-  }
-
-  const user = await deps.userRepo.findByUsername(parsed.data.username);
-  if (!user) {
-    throw new NotFoundError("Username not found.");
-  }
-
-  await deps.authSession.createSession(user);
-
-  return { user };
 }
 
 export async function logoutUseCase(

@@ -4,7 +4,7 @@ import type {
   TripRepository,
   UserRepository,
 } from "@/application/ports";
-import { createNextCookieAuthSession } from "@/infrastructure/auth/next-cookie-session";
+import { createNextBetterAuthSession } from "@/infrastructure/auth/better-auth-session";
 import { getDb, type AppDatabase } from "@/infrastructure/db/client";
 import {
   DrizzleEventRepository,
@@ -32,9 +32,7 @@ export function createAppContainer(
 }
 
 export async function getNextRequestContainer(): Promise<AppContainer> {
-  const [db, authSession] = await Promise.all([
-    getDb(),
-    createNextCookieAuthSession(),
-  ]);
+  const db = await getDb();
+  const authSession = await createNextBetterAuthSession(db);
   return createAppContainer(db, authSession);
 }

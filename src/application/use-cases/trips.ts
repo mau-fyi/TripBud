@@ -56,10 +56,12 @@ export async function createTripUseCase(
 
   if (extraUsernames.length > 0) {
     const foundUsers = await deps.userRepo.findManyByUsernames(extraUsernames);
-    const byUsername = new Map(foundUsers.map((u) => [u.username, u]));
+    const byUsername = new Map(
+      foundUsers.map((u) => [u.username.toLowerCase(), u]),
+    );
 
     for (const username of extraUsernames) {
-      const found = byUsername.get(username);
+      const found = byUsername.get(username.toLowerCase());
       if (!found) {
         throw new NotFoundError(`User ${username} not found.`);
       }
