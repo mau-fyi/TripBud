@@ -7,7 +7,7 @@
 
 ## 2. Better Auth Server Instance, Session Adapter, and API Route
 
-- [ ] 2.1 Implement `src/infrastructure/auth/better-auth.ts` configuring `drizzleAdapter` (`provider: "pg"`), `emailAndPassword` (12–128 chars), `username` plugin (`^[a-zA-Z0-9_]{1,64}$`), UUID ID generation, and built-in rate limiting, plus `BetterAuthSessionAdapter` implementing `AuthSessionPort` (`src/infrastructure/auth/better-auth-session.ts`)
+- [x] 2.1 Implement `src/infrastructure/auth/better-auth.ts` configuring `drizzleAdapter` (`provider: "pg"`), `emailAndPassword` (12–128 chars), `username` plugin (`^[a-zA-Z0-9_]{1,64}$`), UUID ID generation, and built-in rate limiting, plus `BetterAuthSessionAdapter` implementing `AuthSessionPort` (`src/infrastructure/auth/better-auth-session.ts`)
 - [ ] 2.2 Replace legacy `/api/auth/{signup,login,logout,me}` routes and `cookie-session.ts` with `src/app/api/auth/[...all]/route.ts` (`toNextJsHandler`), update `src/app/api/_lib/http.ts`, `src/infrastructure/container.ts`, and `DrizzleUserRepository` (case-insensitive username lookup + displayUsername), and verify `npm run typecheck` and `npm run lint` pass
 
 ## 3. Contracts, Use-Cases, and Backend Integration Tests
